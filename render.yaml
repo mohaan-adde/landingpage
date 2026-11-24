@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: student-portal
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Supabase
+        sync: false
+      - key: BootstrapAdmin__Username
+        sync: false
+      - key: BootstrapAdmin__Password
+        sync: false

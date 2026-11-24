@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+@using portal.Models
+@inject Microsoft.AspNetCore.Identity.SignInManager<ApplicationUser> SignInManager
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Global Student</title>
+    <link rel="icon" type="image/png" href="~/images/gsu-logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/portal.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @if (ViewData["HideNavbar"] is not true)
+    {
+        <header>
+            <nav class="navbar navbar-expand-md navbar-portal">
+                <div class="container">
+                    <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/gsu-logo.png" alt="GSU Logo" style="width: 40px; height: 40px; object-fit: contain; border-radius: 50%;" />
+                        <span class="fw-bold" style="color: #1e3a8a; letter-spacing: -.02em;">Global Student</span>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav me-auto ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                            </li>
+                            @if (User.IsInRole("Student"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Marks" asp-action="Index">My Grades</a>
+                                </li>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+                                </li>
+                            }
+                        </ul>
+                        <ul class="navbar-nav">
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <li class="nav-item d-flex align-items-center me-2">
+                                    <span class="badge-portal blue">@User.Identity?.Name</span>
+                                </li>
+                                <li class="nav-item">
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="btn btn-portal-outline btn-sm">Sign Out</button>
+                                    </form>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="btn btn-portal btn-sm px-3" asp-controller="Account" asp-action="Login">Sign In</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+    }
+    <main role="main" class="@(ViewData["HideNavbar"] is true ? "" : "container py-4")">
+        @RenderBody()
+    </main>
+
+    @if (ViewData["HideNavbar"] is not true)
+    {
+        <footer class="footer-portal mt-auto">
+            <div class="container text-center">
+                <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                    <img src="~/images/gsu-logo.png" alt="GSU Logo" style="width: 22px; height: 22px; object-fit: contain;" />
+                    <span class="fw-semibold text-dark">Global Sciences University</span>
+                </div>
+                <div class="text-muted small">
+                    Faculty of Computer Sciences & Information Technology — Global Student Portal &copy; @DateTime.Now.Year
+                </div>
+            </div>
+        </footer>
+    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

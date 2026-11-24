@@ -1,0 +1,51 @@
+@model portal.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In — Global Student";
+    ViewData["HideNavbar"] = true;
+}
+
+<div class="login-wrapper" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);">
+    <div class="login-card text-center" style="max-width: 440px;">
+        <div class="mb-3">
+            <img src="~/images/gsu-logo.png" alt="Global Sciences University Logo" 
+                 style="width: 100px; height: 100px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));" />
+        </div>
+        
+        <h1 class="fw-bold mb-1" style="font-size: 1.6rem; color: #1e3a8a;">Global Student</h1>
+        <p class="text-muted mb-4 small">Global Sciences University — Student & Faculty Portal</p>
+
+        <form asp-action="Login" method="post" class="text-start">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert-portal danger mb-3" style="@(ViewData.ModelState.ErrorCount > 0 ? "" : "display:none")"></div>
+
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label">Username / Student ID</label>
+                <input asp-for="UserName" class="form-control" placeholder="Enter username (e.g. admin or student ID)" autocomplete="username" />
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" class="form-control" placeholder="Enter password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label text-muted small">Remember this device</label>
+            </div>
+
+            <button type="submit" class="btn btn-portal w-100 py-2 fw-semibold" style="background: #1e3a8a;">
+                Sign In to Global Student
+            </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top text-muted small">
+            <span>Faculty of Computer Sciences & Information Technology</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
