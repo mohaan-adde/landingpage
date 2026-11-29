@@ -1,93 +1,193 @@
 ﻿@{
-    ViewData["Title"] = "Welcome to Global Student";
+    ViewData["Title"] = "Official Academic Examination Portal — Global Science University";
 }
 
-<div class="text-center py-5">
-    <div class="mb-3">
-        <img src="~/images/gsu-logo.png" alt="Global Sciences University Logo" 
-             style="width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.12));" />
-    </div>
-
-    <span class="badge px-3 py-2 text-uppercase fw-bold mb-2" style="background: #e0e7ff; color: #1e3a8a; letter-spacing: .08em; font-size: .8rem;">
-        Global Sciences University (GSU)
-    </span>
-
-    <h1 class="display-5 fw-bold mb-2" style="color: #1e3a8a;">Global Student</h1>
-    <p class="lead text-muted mx-auto" style="max-width: 650px;">
-        Faculty of Computer Sciences & Information Technology — Department of IT
-    </p>
-
-    <div class="d-flex justify-content-center gap-3 mt-4">
-        @if (User.IsInRole("Student"))
-        {
-            <a class="btn btn-gsu-primary btn-lg px-4" asp-controller="Marks" asp-action="Dashboard">Go to Student Dashboard</a>
-            <a class="btn btn-outline-primary btn-lg px-4 fw-semibold" asp-controller="Marks" asp-action="Index">View Exam Results</a>
-        }
-        else if (User.IsInRole("Admin"))
-        {
-            <a class="btn btn-gsu-primary btn-lg px-4" asp-controller="Admin" asp-action="Index">Open Admin Dashboard</a>
-        }
-        else
-        {
-            <a class="btn btn-gsu-primary btn-lg px-4 shadow-sm" asp-controller="Account" asp-action="Login">
-                Sign In to Student Portal
-            </a>
-        }
-    </div>
-</div>
-
-<!-- Courses Showcase from the Schedule -->
-<div class="card p-4 mb-4 mx-auto" style="max-width: 950px; border-top: 4px solid #1e3a8a;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h5 class="fw-bold mb-0 text-dark">Department of IT — Year Four (1st Semester)</h5>
-            <small class="text-muted">Academic Year 2026-2027 Course Schedule & Faculty</small>
+<div class="container py-4" style="max-width: 1040px;">
+    
+    <!-- Hero Header Section -->
+    <div class="text-center py-4 mb-4">
+        <div class="mb-3">
+            <img src="~/images/gsu-logo.png" alt="Global Science University Logo" 
+                 class="gsu-logo-img shadow" style="width: 105px; height: 105px;" />
         </div>
-        <span class="badge bg-primary px-3 py-2">IT Department</span>
+
+        <span class="badge px-3 py-2 text-uppercase fw-bold mb-2 shadow-sm" style="background: #e0e7ff; color: #1e3a8a; letter-spacing: .08em; font-size: .8rem;">
+            Global Science University (GSU)
+        </span>
+
+        <h1 class="display-6 fw-bold mb-2 text-navy" style="letter-spacing: -.02em;">
+            Student Academic Examination Portal
+        </h1>
+        <p class="lead text-muted mx-auto" style="max-width: 700px; font-size: 1.05rem;">
+            Faculty of Computer Sciences & Information Technology — Secure University Academic Records & Examination Management System
+        </p>
     </div>
 
-    <div class="table-responsive">
-        <table class="table-portal mb-0">
-            <thead>
-                <tr>
-                    <th>Day</th>
-                    <th>Course Subject</th>
-                    <th>Lecturer</th>
-                    <th>Time & Room</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><span class="badge bg-success px-2 py-1">Saturday</span></td>
-                    <td class="fw-bold">ISP Architecture Engineering</td>
-                    <td>Eng. Abdullahi Abdirahman</td>
-                    <td class="text-muted">2:00 PM – 5:00 PM (Room 4)</td>
-                </tr>
-                <tr>
-                    <td><span class="badge bg-warning text-dark px-2 py-1">Monday</span></td>
-                    <td class="fw-bold">Microsoft System Center Configuration Manager (SCCM)</td>
-                    <td>Eng. Abdirahman Gabogabo</td>
-                    <td class="text-muted">2:00 PM – 5:00 PM (Main Hall)</td>
-                </tr>
-                <tr>
-                    <td><span class="badge bg-info text-dark px-2 py-1">Tuesday</span></td>
-                    <td class="fw-bold text-primary">C# & ASP.NET</td>
-                    <td>Eng. Said Abdikhim</td>
-                    <td class="text-muted">2:00 PM – 5:00 PM (Room 6)</td>
-                </tr>
-                <tr>
-                    <td><span class="badge bg-secondary px-2 py-1">Wednesday</span></td>
-                    <td class="fw-bold">Network Engineering</td>
-                    <td>Eng. Abdullahi</td>
-                    <td class="text-muted">2:00 PM – 5:00 PM (Main Hall)</td>
-                </tr>
-                <tr>
-                    <td><span class="badge bg-primary px-2 py-1">Thursday</span></td>
-                    <td class="fw-bold">Software Engineering</td>
-                    <td>Eng. Mohamed Abdulqadir</td>
-                    <td class="text-muted">2:00 PM – 5:00 PM (Room 4)</td>
-                </tr>
-            </tbody>
-        </table>
+    @if (User.IsInRole("Student"))
+    {
+        <!-- ============================================== -->
+        <!-- STUDENT SIGNED-IN VIEW                         -->
+        <!-- ============================================== -->
+        <div class="card p-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%); color: white; border-radius: .75rem;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge bg-gold-subtle text-gold-dark fw-bold text-uppercase px-2 py-1 mb-2" style="font-size: .72rem;">
+                        Logged in as Student
+                    </span>
+                    <h2 class="h4 fw-bold mb-1">Welcome back, @User.Identity?.Name!</h2>
+                    <p class="text-white-50 mb-0 small">Access your examination records, semester grades, and academic performance below.</p>
+                </div>
+                <div>
+                    <a asp-controller="Marks" asp-action="Dashboard" class="btn btn-warning fw-bold text-dark px-4 py-2 shadow-sm" style="background-color: #d97706; border: none; color: white !important;">
+                        Open Student Dashboard →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-5">
+            <div class="col-md-4">
+                <a asp-controller="Marks" asp-action="Dashboard" class="action-card h-100 shadow-sm p-4">
+                    <div class="fs-2 mb-3">🎓</div>
+                    <h5 class="fw-bold text-dark mb-2">Student Dashboard</h5>
+                    <p class="text-muted small mb-0">Check your cumulative CGPA, completed units, total credit hours, and academic profile.</p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a asp-controller="Marks" asp-action="Index" class="action-card h-100 shadow-sm p-4">
+                    <div class="fs-2 mb-3">📊</div>
+                    <h5 class="fw-bold text-dark mb-2">Semester Results</h5>
+                    <p class="text-muted small mb-0">Select any semester to view official marks, letter grades, semester average, and download PDF transcripts.</p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a asp-controller="Marks" asp-action="History" class="action-card h-100 shadow-sm p-4">
+                    <div class="fs-2 mb-3">📜</div>
+                    <h5 class="fw-bold text-dark mb-2">Academic History</h5>
+                    <p class="text-muted small mb-0">Review your multi-semester history, past terms, and progressive performance summary.</p>
+                </a>
+            </div>
+        </div>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <!-- ============================================== -->
+        <!-- ADMIN SIGNED-IN VIEW                          -->
+        <!-- ============================================== -->
+        <div class="card p-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%); color: white; border-radius: .75rem;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge bg-gold-subtle text-gold-dark fw-bold text-uppercase px-2 py-1 mb-2" style="font-size: .72rem;">
+                        Administrator Access
+                    </span>
+                    <h2 class="h4 fw-bold mb-1">Administrative Control Center</h2>
+                    <p class="text-white-50 mb-0 small">Manage students, curriculum, semester examination scores, and result publications.</p>
+                </div>
+                <div>
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-warning fw-bold text-dark px-4 py-2 shadow-sm" style="background-color: #d97706; border: none; color: white !important;">
+                        Open Admin Dashboard →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-5">
+            <div class="col-md-4">
+                <a asp-controller="Admin" asp-action="Index" class="action-card h-100 shadow-sm p-4">
+                    <div class="fs-2 mb-3">👥</div>
+                    <h5 class="fw-bold text-dark mb-2">Student Enrollment</h5>
+                    <p class="text-muted small mb-0">Register student accounts, assign faculty, department, intake year, and manage security credentials.</p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a asp-controller="Admin" asp-action="Index" class="action-card h-100 shadow-sm p-4">
+                    <div class="fs-2 mb-3">✍️</div>
+                    <h5 class="fw-bold text-dark mb-2">Record Semester Marks</h5>
+                    <p class="text-muted small mb-0">Enter subject scores with live average and grade calculations, with draft or immediate publication.</p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a asp-controller="Admin" asp-action="Index" class="action-card h-100 shadow-sm p-4">
+                    <div class="fs-2 mb-3">🛡️</div>
+                    <h5 class="fw-bold text-dark mb-2">Publication & Audit Logs</h5>
+                    <p class="text-muted small mb-0">Control student result visibility (Publish/Unpublish) and inspect the institutional audit trail.</p>
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- ============================================== -->
+        <!-- PUBLIC / GUEST GATEWAY VIEW                    -->
+        <!-- ============================================== -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card h-100 p-4 border-0 shadow-sm gsu-details-box text-center">
+                    <div class="gsu-login-icon-circle mx-auto mb-3 shadow-sm">
+                        <svg width="36" height="36" fill="#1e3a8a" viewBox="0 0 24 24">
+                            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 3.33L18.42 9 12 12.5 5.58 9 12 6.33zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+                        </svg>
+                    </div>
+                    <h3 class="h5 fw-bold text-navy mb-2">Student Academic Portal</h3>
+                    <p class="text-muted small mb-4">
+                        Enrolled undergraduate students can sign in to view published examination results, verify course grades, check semester averages, and generate official PDF transcripts.
+                    </p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-gsu-primary py-2 px-4 fw-semibold mt-auto shadow-sm">
+                        Sign In as Student →
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 p-4 border-0 shadow-sm gsu-details-box text-center">
+                    <div class="gsu-login-icon-circle mx-auto mb-3 shadow-sm">
+                        <svg width="36" height="36" fill="#d97706" viewBox="0 0 24 24">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                        </svg>
+                    </div>
+                    <h3 class="h5 fw-bold text-dark mb-2">Faculty & Staff Administration</h3>
+                    <p class="text-muted small mb-4">
+                        Authorized university academic officers and exam administrators can sign in to manage curriculum units, record marks, and oversee official student result publications.
+                    </p>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-dark py-2 px-4 fw-semibold mt-auto shadow-sm">
+                        Administrative Sign In →
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- University Institutional Highlights -->
+    <div class="card border-0 shadow-sm p-4 gsu-details-box">
+        <h4 class="gsu-box-title">INSTITUTIONAL ACADEMIC STANDARDS</h4>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="fs-3 text-navy">📜</div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Standardized Grading</h6>
+                        <p class="text-muted small mb-0">Accredited 4.0 GPA scale and letter grade conversion applied systematically to all academic assessments.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="fs-3 text-warning">📑</div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Digital PDF Transcripts</h6>
+                        <p class="text-muted small mb-0">Students can instantly export verifiable semester result transcripts bearing official institutional credentials.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="fs-3 text-success">🔒</div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">Confidential & Audited</h6>
+                        <p class="text-muted small mb-0">Role-based security prevents unauthorized grade access, backed by real-time administrative audit logging.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+
 </div>

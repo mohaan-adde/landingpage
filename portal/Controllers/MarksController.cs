@@ -37,7 +37,7 @@ public class MarksController(
 
         var allTerms = await dbContext.AcademicTerms
             .AsNoTracking()
-            .OrderByDescending(t => t.StartsOn)
+            .OrderBy(t => t.StartsOn)
             .ToListAsync();
 
         var summaries = new List<SemesterHistoryItem>();
@@ -131,7 +131,7 @@ public class MarksController(
 
         var allTerms = await dbContext.AcademicTerms
             .AsNoTracking()
-            .OrderByDescending(t => t.StartsOn)
+            .OrderBy(t => t.StartsOn)
             .ToListAsync();
 
         var termsWithStudentMarks = await dbContext.Marks

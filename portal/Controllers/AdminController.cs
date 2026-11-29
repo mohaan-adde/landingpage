@@ -50,7 +50,7 @@ public class AdminController(
                 .ToListAsync(),
             Terms = await dbContext.AcademicTerms
                 .AsNoTracking()
-                .OrderByDescending(item => item.StartsOn)
+                .OrderBy(item => item.StartsOn)
                 .Select(item => new SelectListItem(item.Name, item.Id.ToString()))
                 .ToListAsync(),
             Assessments = await dbContext.Assessments

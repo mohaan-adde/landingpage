@@ -40,12 +40,24 @@ public static class IdentityBootstrapper
                 var userResult = await userManager.CreateAsync(user, password);
                 EnsureSucceeded(userResult, "creating the bootstrap admin");
             }
+            else
+            {
+                var token = await userManager.GeneratePasswordResetTokenAsync(user);
+                var resetResult = await userManager.ResetPasswordAsync(user, token, password);
+                if (resetResult.Succeeded)
+                {
+                    await userManager.SetLockoutEndDateAsync(user, null);
+                    await userManager.ResetAccessFailedCountAsync(user);
+                }
+            }
 
             if (!await userManager.IsInRoleAsync(user, "Admin"))
             {
                 var adminResult = await userManager.AddToRoleAsync(user, "Admin");
                 EnsureSucceeded(adminResult, "assigning the Admin role");
             }
+
+            Console.WriteLine($"[BOOTSTRAP] Admin account '{userName}' password has been set to: {password}");
         }
 
         // Backward compatibility: Ensure existing marks and assessments are published by default
@@ -117,17 +129,36 @@ public static class IdentityBootstrapper
             }
         }
 
-        // 7. Ensure Terms
-        var terms = new[]
+        // Remove obsolete 'Academic Year' term if present and unused
+        var obsoleteTerms = await dbContext.AcademicTerms
+            .Where(t => t.Name.Contains("Academic Year") && !t.Assessments.Any())
+            .ToListAsync();
+        if (obsoleteTerms.Count != 0)
         {
-            ("YEAR FOUR:SEM1", new DateOnly(2026, 9, 1), new DateOnly(2027, 2, 28)),
+            dbContext.AcademicTerms.RemoveRange(obsoleteTerms);
+            await dbContext.SaveChangesAsync();
+        }
+
+        // 7. Ensure Complete University Semesters (Matching GSU System)
+        var allGsuTerms = new (string Name, DateOnly Starts, DateOnly Ends)[]
+        {
+            ("YEAR ONE:SEM1", new DateOnly(2023, 9, 1), new DateOnly(2024, 1, 31)),
+            ("YEAR ONE:SEM2", new DateOnly(2024, 2, 1), new DateOnly(2024, 6, 30)),
+            ("YEAR TWO:SEM1", new DateOnly(2024, 9, 1), new DateOnly(2025, 1, 31)),
+            ("YEAR TWO:SEM2", new DateOnly(2025, 2, 1), new DateOnly(2025, 6, 30)),
+            ("YEAR THREE:SEM1", new DateOnly(2025, 9, 1), new DateOnly(2026, 1, 31)),
             ("YEAR THREE:SEM2", new DateOnly(2026, 2, 1), new DateOnly(2026, 6, 30)),
-            ("Academic Year 2026-2027 (1st Semester)", new DateOnly(2026, 9, 1), new DateOnly(2027, 2, 28))
+            ("YEAR FOUR:SEM1", new DateOnly(2026, 9, 1), new DateOnly(2027, 1, 31)),
+            ("YEAR FOUR:SEM2", new DateOnly(2027, 2, 1), new DateOnly(2027, 6, 30)),
+            ("YEAR FIVE:SEM1", new DateOnly(2027, 9, 1), new DateOnly(2028, 1, 31)),
+            ("YEAR FIVE:SEM2", new DateOnly(2028, 2, 1), new DateOnly(2028, 6, 30)),
+            ("Internship", new DateOnly(2028, 7, 1), new DateOnly(2028, 10, 31))
         };
 
-        foreach (var (tName, starts, ends) in terms)
+        foreach (var (tName, starts, ends) in allGsuTerms)
         {
-            if (!await dbContext.AcademicTerms.AnyAsync(t => t.Name == tName))
+            var existing = await dbContext.AcademicTerms.FirstOrDefaultAsync(t => t.Name == tName);
+            if (existing is null)
             {
                 dbContext.AcademicTerms.Add(new AcademicTerm
                 {
@@ -135,6 +166,11 @@ public static class IdentityBootstrapper
                     StartsOn = starts,
                     EndsOn = ends
                 });
+            }
+            else
+            {
+                existing.StartsOn = starts;
+                existing.EndsOn = ends;
             }
         }
 
