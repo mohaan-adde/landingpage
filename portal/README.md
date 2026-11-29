@@ -2,6 +2,8 @@
 
 Mashruucu wuxuu ASP.NET Core Identity ugu isticmaalaa username/password. Password-ka waxa loo kaydiyaa hash ahaan, mana jiro isdiiwaangelin furan; maamulka ayaa sameeya koontooyinka ardayda oo ku xira fasal.
 
+Marka app-ka maxalliga ah la bilaabayo, wuxuu `.env` ka raadiyaa galka uu ka bilaabmay iyo galalka waalidka. Ku buuxi qiimayaasha deegaankaaga gudaha `.env`; faylkaas Git waa laga qariyey. Environment variables horay u jiray ayaa ka mudnaan badan `.env`.
+
 ## Tables-ka
 
 Waxaa jira lix table oo portal-ka u gaar ah:

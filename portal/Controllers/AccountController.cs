@@ -27,7 +27,7 @@ public class AccountController(
 
             if (User.IsInRole("Student"))
             {
-                return RedirectToAction("Index", "Marks");
+                return RedirectToAction("Dashboard", "Marks");
             }
 
             return RedirectToAction("Index", "Home");
@@ -69,7 +69,7 @@ public class AccountController(
                 }
                 if (roles.Contains("Student"))
                 {
-                    return RedirectToAction("Index", "Marks");
+                    return RedirectToAction("Dashboard", "Marks");
                 }
             }
 

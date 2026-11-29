@@ -27,6 +27,18 @@ public class Student
     public int ClassId { get; set; }
     public SchoolClass Class { get; set; } = null!;
 
+    [MaxLength(150)]
+    public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
+
+    [MaxLength(100)]
+    public string DepartmentName { get; set; } = "IT";
+
+    [MaxLength(20)]
+    public string IntakeYear { get; set; } = "2024";
+
+    [MaxLength(50)]
+    public string AcademicLevel { get; set; } = "Undergraduate";
+
     public ICollection<Mark> Marks { get; set; } = new List<Mark>();
 }
 
@@ -39,6 +51,8 @@ public class Subject
 
     [Required, MaxLength(100)]
     public string Name { get; set; } = string.Empty;
+
+    public int CreditHours { get; set; } = 3;
 
     public ICollection<Assessment> Assessments { get; set; } = new List<Assessment>();
 }
@@ -76,6 +90,12 @@ public class Assessment
     public decimal MaxScore { get; set; }
 
     public DateOnly AssessmentDate { get; set; }
+
+    public bool IsPublished { get; set; } = true;
+
+    [MaxLength(30)]
+    public string Status { get; set; } = "Published"; // "Draft", "Reviewed", "Published"
+
     public ICollection<Mark> Marks { get; set; } = new List<Mark>();
 }
 
@@ -97,4 +117,6 @@ public class Mark
     public ApplicationUser EnteredBy { get; set; } = null!;
 
     public DateTime EnteredAtUtc { get; set; }
+
+    public bool IsPublished { get; set; } = true;
 }

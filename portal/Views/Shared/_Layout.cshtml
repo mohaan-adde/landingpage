@@ -5,87 +5,129 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] — Global Student</title>
+    <title>@ViewData["Title"] — Global Science University (GSU)</title>
     <link rel="icon" type="image/png" href="~/images/gsu-logo.png" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/portal.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100 bg-gsu">
     @if (ViewData["HideNavbar"] is not true)
     {
-        <header>
-            <nav class="navbar navbar-expand-md navbar-portal">
-                <div class="container">
-                    <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
-                        <img src="~/images/gsu-logo.png" alt="GSU Logo" style="width: 40px; height: 40px; object-fit: contain; border-radius: 50%;" />
-                        <span class="fw-bold" style="color: #1e3a8a; letter-spacing: -.02em;">Global Student</span>
+        <header class="gsu-top-header">
+            <!-- Top University Bar -->
+            <div class="gsu-brand-bar py-2 border-bottom">
+                <div class="container d-flex justify-content-between align-items-center">
+                    <a class="navbar-brand d-flex align-items-center gap-3 text-decoration-none" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/gsu-logo.png" alt="GSU Logo" class="gsu-logo-img" />
+                        <div>
+                            <div class="gsu-title-main">GLOBAL SCIENCE UNIVERSITY</div>
+                            <div class="gsu-title-sub">STUDENT ACADEMIC EXAMINATION PORTAL</div>
+                        </div>
                     </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+                    <div class="d-flex align-items-center gap-3">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <div class="d-none d-md-flex flex-column text-end">
+                                <span class="fw-bold text-navy" style="font-size: .88rem;">@User.Identity?.Name</span>
+                                <span class="text-muted" style="font-size: .75rem;">@(User.IsInRole("Admin") ? "System Admin" : "Enrolled Student")</span>
+                            </div>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-gsu-logout btn-sm d-flex align-items-center gap-1 shadow-sm">
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" class="me-1">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                    </svg>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-gsu-primary btn-sm px-3 shadow-sm" asp-controller="Account" asp-action="Login">
+                                Student Login
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links Bar -->
+            <nav class="navbar navbar-expand-lg navbar-gsu py-1">
+                <div class="container">
+                    <button class="navbar-toggler py-1 px-2 border-0" type="button" data-bs-toggle="collapse" data-bs-target="#gsuNav"
+                            aria-controls="gsuNav" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon"></span>
                     </button>
-                    <div class="collapse navbar-collapse" id="navbarNav">
-                        <ul class="navbar-nav me-auto ms-3">
+                    <div class="collapse navbar-collapse" id="gsuNav">
+                        <ul class="navbar-nav me-auto py-2 py-lg-0">
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                                <a class="nav-link gsu-nav-link" asp-controller="Home" asp-action="Index">Home</a>
                             </li>
                             @if (User.IsInRole("Student"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Marks" asp-action="Index">My Grades</a>
+                                    <a class="nav-link gsu-nav-link" asp-controller="Marks" asp-action="Dashboard">
+                                        Student Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link gsu-nav-link" asp-controller="Marks" asp-action="Index">
+                                        Semester Results
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link gsu-nav-link" asp-controller="Marks" asp-action="History">
+                                        Academic History
+                                    </a>
                                 </li>
                             }
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+                                    <a class="nav-link gsu-nav-link" asp-controller="Admin" asp-action="Index">
+                                        Admin Management Dashboard
+                                    </a>
                                 </li>
                             }
                         </ul>
-                        <ul class="navbar-nav">
-                            @if (SignInManager.IsSignedIn(User))
-                            {
-                                <li class="nav-item d-flex align-items-center me-2">
-                                    <span class="badge-portal blue">@User.Identity?.Name</span>
-                                </li>
-                                <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post">
-                                        <button type="submit" class="btn btn-portal-outline btn-sm">Sign Out</button>
-                                    </form>
-                                </li>
-                            }
-                            else
-                            {
-                                <li class="nav-item">
-                                    <a class="btn btn-portal btn-sm px-3" asp-controller="Account" asp-action="Login">Sign In</a>
-                                </li>
-                            }
-                        </ul>
+                        <div class="d-none d-lg-block">
+                            <span class="badge bg-gold-subtle text-gold-dark fw-semibold px-3 py-2 rounded-pill">
+                                Academic Year 2026-2027
+                            </span>
+                        </div>
                     </div>
                 </div>
             </nav>
+            <div class="gsu-gold-accent-line"></div>
         </header>
     }
-    <main role="main" class="@(ViewData["HideNavbar"] is true ? "" : "container py-4")">
+
+    <main role="main" class="flex-grow-1 @(ViewData["HideNavbar"] is true ? "" : "py-4")">
         @RenderBody()
     </main>
 
     @if (ViewData["HideNavbar"] is not true)
     {
-        <footer class="footer-portal mt-auto">
-            <div class="container text-center">
-                <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
-                    <img src="~/images/gsu-logo.png" alt="GSU Logo" style="width: 22px; height: 22px; object-fit: contain;" />
-                    <span class="fw-semibold text-dark">Global Sciences University</span>
-                </div>
-                <div class="text-muted small">
-                    Faculty of Computer Sciences & Information Technology — Global Student Portal &copy; @DateTime.Now.Year
+        <footer class="gsu-footer mt-auto py-4">
+            <div class="container">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-6 text-center text-md-start d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+                        <img src="~/images/gsu-logo.png" alt="GSU Logo" style="width: 32px; height: 32px; object-fit: contain;" />
+                        <div>
+                            <div class="fw-bold text-white small">GLOBAL SCIENCE UNIVERSITY (GSU)</div>
+                            <div class="text-white-50" style="font-size: .75rem;">Faculty of Computer Sciences & Information Technology</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end text-white-50 small">
+                        Official Academic Examination & Results Portal &copy; @DateTime.Now.Year. All Rights Reserved.
+                    </div>
                 </div>
             </div>
         </footer>
     }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

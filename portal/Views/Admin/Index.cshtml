@@ -1,18 +1,18 @@
 @model portal.Models.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Admin Dashboard — Global Student";
+    ViewData["Title"] = "Admin Management Dashboard — Global Science University";
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
     <div>
-        <h1 class="h3 fw-bold mb-1">Global Student Administration</h1>
-        <p class="text-muted mb-0">Global Sciences University — Faculty of CS & IT Grade & Student Management</p>
+        <h1 class="h3 fw-bold mb-1 text-navy">Global Science University Administration</h1>
+        <p class="text-muted mb-0">Academic Examination & Student Records Management System</p>
     </div>
     <div class="d-flex gap-2">
-        <button type="button" class="btn btn-portal" data-bs-toggle="modal" data-bs-target="#newStudentModal">
-            + New Student
+        <button type="button" class="btn btn-gsu-primary" data-bs-toggle="modal" data-bs-target="#newStudentModal">
+            + Register New Student
         </button>
-        <button type="button" class="btn btn-portal-outline" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
+        <button type="button" class="btn btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
             + Record Semester Marks
         </button>
     </div>
@@ -22,10 +22,10 @@
 {
     var alertClass = Model.MessageType switch
     {
-        "success" => "alert-portal success",
-        "danger" => "alert-portal danger",
-        "warning" => "alert-portal warning",
-        _ => "alert-portal"
+        "success" => "alert alert-success alert-dismissible fade show shadow-sm",
+        "danger" => "alert alert-danger alert-dismissible fade show shadow-sm",
+        "warning" => "alert alert-warning alert-dismissible fade show shadow-sm",
+        _ => "alert alert-info alert-dismissible fade show shadow-sm"
     };
     <div class="@alertClass mb-4 d-flex justify-content-between align-items-center">
         <span>@Model.Message</span>
@@ -35,68 +35,70 @@
 
 <!-- Stat Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-2 col-md-4">
-        <div class="stat-card">
-            <div class="stat-icon blue">🎓</div>
-            <div>
-                <div class="stat-value">@Model.TotalStudents</div>
-                <div class="stat-label">Students</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #1e3a8a !important;">
+            <div class="text-muted small fw-semibold text-uppercase">Students</div>
+            <div class="h3 fw-bold text-navy my-1">@Model.TotalStudents</div>
+            <div class="small text-muted">Enrolled Accounts</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-2 col-md-4">
-        <div class="stat-card">
-            <div class="stat-icon cyan">🏫</div>
-            <div>
-                <div class="stat-value">@Model.TotalClasses</div>
-                <div class="stat-label">Classes</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #06b6d4 !important;">
+            <div class="text-muted small fw-semibold text-uppercase">Classes</div>
+            <div class="h3 fw-bold text-dark my-1">@Model.TotalClasses</div>
+            <div class="small text-muted">Academic Groups</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-2 col-md-4">
-        <div class="stat-card">
-            <div class="stat-icon amber">📚</div>
-            <div>
-                <div class="stat-value">@Model.TotalSubjects</div>
-                <div class="stat-label">Units / Subjects</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #f59e0b !important;">
+            <div class="text-muted small fw-semibold text-uppercase">Subjects</div>
+            <div class="h3 fw-bold text-dark my-1">@Model.TotalSubjects</div>
+            <div class="small text-muted">Curriculum Units</div>
         </div>
     </div>
-    <div class="col-sm-6 col-xl-3 col-md-6">
-        <div class="stat-card">
-            <div class="stat-icon blue">🗓️</div>
-            <div>
-                <div class="stat-value">@Model.Terms.Count</div>
-                <div class="stat-label">Semesters</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #6366f1 !important;">
+            <div class="text-muted small fw-semibold text-uppercase">Semesters</div>
+            <div class="h3 fw-bold text-dark my-1">@Model.Terms.Count</div>
+            <div class="small text-muted">Academic Terms</div>
         </div>
     </div>
-    <div class="col-sm-12 col-xl-3 col-md-6">
-        <div class="stat-card">
-            <div class="stat-icon green">📊</div>
-            <div>
-                <div class="stat-value">@Model.TotalMarks</div>
-                <div class="stat-label">Marks Recorded</div>
-            </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #10b981 !important;">
+            <div class="text-muted small fw-semibold text-uppercase">Published</div>
+            <div class="h3 fw-bold text-success my-1">@Model.PublishedMarks</div>
+            <div class="small text-muted">Visible to Students</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #ef4444 !important;">
+            <div class="text-muted small fw-semibold text-uppercase">Draft / Pending</div>
+            <div class="h3 fw-bold text-danger my-1">@Model.PendingMarks</div>
+            <div class="small text-muted">Hidden from Students</div>
         </div>
     </div>
 </div>
 
 <!-- Tabs Navigation -->
-<ul class="nav nav-tabs-portal mb-4" id="adminTabs" role="tablist">
+<ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="students-tab" data-bs-toggle="tab" data-bs-target="#students-pane" type="button" role="tab">
+        <button class="nav-link active fw-semibold shadow-sm px-4" id="students-tab" data-bs-toggle="tab" data-bs-target="#students-pane" type="button" role="tab">
             Students (@Model.TotalStudents)
         </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" id="marks-tab" data-bs-toggle="tab" data-bs-target="#marks-pane" type="button" role="tab">
+        <button class="nav-link fw-semibold shadow-sm px-4" id="marks-tab" data-bs-toggle="tab" data-bs-target="#marks-pane" type="button" role="tab">
             Examination Marks (@Model.TotalMarks)
         </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" id="academic-tab" data-bs-toggle="tab" data-bs-target="#academic-pane" type="button" role="tab">
+        <button class="nav-link fw-semibold shadow-sm px-4" id="academic-tab" data-bs-toggle="tab" data-bs-target="#academic-pane" type="button" role="tab">
             Curriculum & Semesters
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold shadow-sm px-4" id="audit-tab" data-bs-toggle="tab" data-bs-target="#audit-pane" type="button" role="tab">
+            Audit Trail Logs (@Model.RecentAuditLogs.Count)
         </button>
     </li>
 </ul>
@@ -104,31 +106,35 @@
 <div class="tab-content" id="adminTabsContent">
     <!-- TAB 1: STUDENTS -->
     <div class="tab-pane fade show active" id="students-pane" role="tabpanel">
-        <div class="card">
-            <div class="card-header-portal d-flex justify-content-between align-items-center">
-                <h5 class="fw-bold mb-0">Enrolled Students</h5>
-                <button type="button" class="btn btn-portal btn-sm" data-bs-toggle="modal" data-bs-target="#newStudentModal">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <h5 class="fw-bold mb-0 text-dark">Enrolled Students</h5>
+                    <input type="text" id="studentSearchInput" class="form-control form-control-sm" placeholder="🔍 Search student name or ID..." style="max-width: 250px;" onkeyup="filterStudentsTable()" />
+                </div>
+                <button type="button" class="btn btn-gsu-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newStudentModal">
                     + Register Student
                 </button>
             </div>
             @if (Model.StudentRows.Count == 0)
             {
-                <div class="empty-state">
-                    <div class="icon">🎓</div>
+                <div class="p-5 text-center text-muted">
+                    <div class="fs-1 mb-2">🎓</div>
                     <h5>No Students Registered Yet</h5>
-                    <p>Click "Register Student" to create student credentials and assign their class.</p>
+                    <p class="small">Click "Register Student" to create student credentials and assign their class.</p>
                 </div>
             }
             else
             {
                 <div class="table-responsive">
-                    <table class="table-portal mb-0">
-                        <thead>
+                    <table class="table align-middle mb-0" id="studentsTable">
+                        <thead class="table-light">
                             <tr>
                                 <th>Student ID</th>
                                 <th>Full Name</th>
                                 <th>Portal Username</th>
-                                <th>Class</th>
+                                <th>Faculty & Department</th>
+                                <th>Class & Intake</th>
                                 <th>Units Graded</th>
                                 <th class="text-end">Actions</th>
                             </tr>
@@ -137,14 +143,21 @@
                             @foreach (var student in Model.StudentRows)
                             {
                                 <tr>
-                                    <td><span class="badge-portal blue">@student.StudentNumber</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary fw-bold">@student.StudentNumber</span></td>
                                     <td class="fw-bold text-dark">@student.Name</td>
                                     <td><code>@student.UserName</code></td>
-                                    <td><span class="badge bg-light text-dark border">@student.ClassName</span></td>
+                                    <td>
+                                        <div class="small fw-semibold text-dark">@student.DepartmentName</div>
+                                        <div class="text-muted" style="font-size: .75rem;">@student.FacultyName</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@student.ClassName</span>
+                                        <span class="badge bg-secondary-subtle text-secondary ms-1">@student.IntakeYear</span>
+                                    </td>
                                     <td><span class="badge @(student.TotalMarks > 0 ? "bg-success" : "bg-secondary")">@student.TotalMarks units</span></td>
                                     <td class="text-end">
                                         <div class="d-inline-flex gap-2">
-                                            <button type="button" class="btn btn-sm btn-portal" onclick="openMarksModalForStudent(@student.Id)">
+                                            <button type="button" class="btn btn-sm btn-gsu-primary" onclick="openMarksModalForStudent(@student.Id)">
                                                 Enter Marks
                                             </button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary" 
@@ -192,36 +205,51 @@
         </div>
     </div>
 
-    <!-- TAB 2: MARKS & GRADES -->
+    <!-- TAB 2: MARKS & RESULT PUBLICATION -->
     <div class="tab-pane fade" id="marks-pane" role="tabpanel">
-        <div class="card">
-            <div class="card-header-portal d-flex justify-content-between align-items-center">
-                <h5 class="fw-bold mb-0">Student Semester Examination Results</h5>
-                <button type="button" class="btn btn-portal btn-sm" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h5 class="fw-bold mb-0 text-dark">Examination Marks & Publication Controls</h5>
+                    <!-- Bulk Semester Publish Dropdown Form -->
+                    <form asp-action="PublishSemesterResults" method="post" class="d-flex align-items-center gap-2">
+                        <select name="termId" asp-items="Model.Terms" class="form-select form-select-sm" required style="max-width: 200px;">
+                            <option value="">Select Semester</option>
+                        </select>
+                        <button type="submit" name="publish" value="true" class="btn btn-sm btn-success fw-semibold">
+                            Publish All
+                        </button>
+                        <button type="submit" name="publish" value="false" class="btn btn-sm btn-outline-warning fw-semibold">
+                            Unpublish All
+                        </button>
+                    </form>
+                </div>
+                <button type="button" class="btn btn-gsu-primary btn-sm" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
                     + Record Semester Marks
                 </button>
             </div>
             @if (Model.MarkRows.Count == 0)
             {
-                <div class="empty-state">
-                    <div class="icon">📊</div>
+                <div class="p-5 text-center text-muted">
+                    <div class="fs-1 mb-2">📊</div>
                     <h5>No Examination Marks Recorded Yet</h5>
-                    <p>Click "+ Record Semester Marks" to select a student, enter their scores for each subject, and auto-calculate their grades.</p>
+                    <p class="small">Click "+ Record Semester Marks" to enter student scores for each subject.</p>
                 </div>
             }
             else
             {
                 <div class="table-responsive">
-                    <table class="table-portal mb-0">
+                    <table class="table align-middle mb-0 gsu-results-table">
                         <thead>
-                            <tr style="background-color: #1e252b; color: #fff;">
-                                <th style="color: #fff;">Student</th>
-                                <th style="color: #fff;">Unit / Subject</th>
-                                <th style="color: #fff;">Semester</th>
-                                <th style="color: #fff; text-align: center;">Marks</th>
-                                <th style="color: #fff; text-align: center;">Grade</th>
-                                <th style="color: #fff; min-width: 180px;">Quick Edit</th>
-                                <th style="color: #fff; text-align: end;">Action</th>
+                            <tr>
+                                <th>Student</th>
+                                <th>Unit / Subject</th>
+                                <th>Semester</th>
+                                <th style="text-align: center;">Marks</th>
+                                <th style="text-align: center;">Grade</th>
+                                <th style="text-align: center;">Status</th>
+                                <th style="min-width: 180px;">Quick Edit</th>
+                                <th style="text-align: end;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -234,18 +262,36 @@
                                     </td>
                                     <td><span class="fw-semibold text-dark">@mark.SubjectName</span></td>
                                     <td><span class="badge bg-light text-dark border">@mark.TermName</span></td>
-                                    <td class="text-center fw-bold fs-6">@mark.Score</td>
+                                    <td class="text-center fw-bold fs-6">@mark.Score.ToString("0.##")</td>
                                     <td class="text-center">
                                         <span class="badge @(mark.Grade.StartsWith("A") ? "bg-success" : mark.Grade.StartsWith("B") ? "bg-primary" : mark.Grade.StartsWith("C") ? "bg-warning text-dark" : "bg-danger") px-2 py-1 fs-6">
                                             @mark.Grade
                                         </span>
                                     </td>
+                                    <td class="text-center">
+                                        <form asp-action="ToggleMarkPublication" method="post" class="d-inline">
+                                            <input type="hidden" name="markId" value="@mark.Id" />
+                                            @if (mark.IsPublished)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2 fw-semibold" title="Click to hide from student">
+                                                    ✓ Published
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2 fw-semibold" title="Click to publish to student">
+                                                    🔒 Draft (Hidden)
+                                                </button>
+                                            }
+                                        </form>
+                                    </td>
                                     <td>
                                         <form asp-action="UpdateMark" method="post" class="d-flex gap-2">
                                             <input type="hidden" name="MarkId" value="@mark.Id" />
+                                            <input type="hidden" name="IsPublished" value="@(mark.IsPublished ? "true" : "false")" />
                                             <input name="Score" type="number" min="0" max="100" step="0.01"
                                                    value="@mark.Score" class="form-control form-control-sm" style="max-width: 90px;" required />
-                                            <button class="btn btn-portal-outline btn-sm" type="submit">Update</button>
+                                            <button class="btn btn-outline-primary btn-sm" type="submit">Update</button>
                                         </form>
                                     </td>
                                     <td class="text-end">
@@ -268,8 +314,8 @@
         <div class="row g-4">
             <!-- Classes -->
             <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-header-portal">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom">
                         <h5 class="fw-bold mb-0">Classes (@Model.TotalClasses)</h5>
                     </div>
                     <div class="card-body">
@@ -277,7 +323,7 @@
                             <label class="form-label" for="class-name">New Class</label>
                             <div class="input-group">
                                 <input id="class-name" name="Name" class="form-control" placeholder="e.g. Year Four - IT" maxlength="80" required />
-                                <button class="btn btn-portal" type="submit">Add</button>
+                                <button class="btn btn-gsu-primary" type="submit">Add</button>
                             </div>
                         </form>
                         <h6 class="text-muted text-uppercase small fw-bold mb-2">Existing Classes</h6>
@@ -292,10 +338,6 @@
                                     </form>
                                 </li>
                             }
-                            @if (Model.Classes.Count == 0)
-                            {
-                                <li class="text-muted small">No classes added yet.</li>
-                            }
                         </ul>
                     </div>
                 </div>
@@ -303,8 +345,8 @@
 
             <!-- Subjects -->
             <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-header-portal">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom">
                         <h5 class="fw-bold mb-0">Units & Subjects (@Model.TotalSubjects)</h5>
                     </div>
                     <div class="card-body">
@@ -317,23 +359,27 @@
                                 <label class="form-label" for="subject-name">Unit Title</label>
                                 <input id="subject-name" name="Name" class="form-control" placeholder="e.g. Cloud Computing" maxlength="100" required />
                             </div>
-                            <button class="btn btn-portal w-100" type="submit">Add Unit</button>
+                            <div class="mb-2">
+                                <label class="form-label" for="subject-credits">Credit Hours</label>
+                                <input id="subject-credits" name="CreditHours" type="number" min="1" max="12" value="3" class="form-control" required />
+                            </div>
+                            <button class="btn btn-gsu-primary w-100" type="submit">Add Unit</button>
                         </form>
                         <h6 class="text-muted text-uppercase small fw-bold mb-2">Existing Units</h6>
                         <ul class="list-group list-group-flush">
-                            @foreach (var sub in Model.Subjects)
+                            @foreach (var sub in Model.SubjectList)
                             {
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                    <span>@sub.Text</span>
-                                    <form asp-action="DeleteSubject" method="post" onsubmit="return confirm('Delete unit @sub.Text?');">
-                                        <input type="hidden" name="subjectId" value="@sub.Value" />
+                                    <div>
+                                        <span class="fw-semibold text-dark">@sub.Code</span>
+                                        <span class="ms-1 text-muted">@sub.Name</span>
+                                        <span class="badge bg-light text-secondary ms-1">@sub.CreditHours cr</span>
+                                    </div>
+                                    <form asp-action="DeleteSubject" method="post" onsubmit="return confirm('Delete unit @sub.Name?');">
+                                        <input type="hidden" name="subjectId" value="@sub.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
                                     </form>
                                 </li>
-                            }
-                            @if (Model.Subjects.Count == 0)
-                            {
-                                <li class="text-muted small">No subjects added yet.</li>
                             }
                         </ul>
                     </div>
@@ -342,8 +388,8 @@
 
             <!-- Academic Terms -->
             <div class="col-md-4">
-                <div class="card h-100">
-                    <div class="card-header-portal">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom">
                         <h5 class="fw-bold mb-0">Semesters (@Model.Terms.Count)</h5>
                     </div>
                     <div class="card-body">
@@ -362,19 +408,15 @@
                                     <input id="term-end" name="EndsOn" type="date" value="@DateTime.Today.AddMonths(4).ToString("yyyy-MM-dd")" class="form-control" required />
                                 </div>
                             </div>
-                            <button class="btn btn-portal w-100" type="submit">Add Semester</button>
+                            <button class="btn btn-gsu-primary w-100" type="submit">Add Semester</button>
                         </form>
                         <h6 class="text-muted text-uppercase small fw-bold mb-2">Existing Semesters</h6>
                         <ul class="list-group list-group-flush">
                             @foreach (var term in Model.Terms)
                             {
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                    <span>@term.Text</span>
+                                    <span class="fw-semibold">@term.Text</span>
                                 </li>
-                            }
-                            @if (Model.Terms.Count == 0)
-                            {
-                                <li class="text-muted small">No terms added yet.</li>
                             }
                         </ul>
                     </div>
@@ -382,10 +424,56 @@
             </div>
         </div>
     </div>
+
+    <!-- TAB 4: AUDIT TRAIL LOGS -->
+    <div class="tab-pane fade" id="audit-pane" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark">System Audit Trail & Modification History</h5>
+                <small class="text-muted">Security and administrative actions logged automatically</small>
+            </div>
+            @if (Model.RecentAuditLogs.Count == 0)
+            {
+                <div class="p-5 text-center text-muted">
+                    <div class="fs-1 mb-2">🛡️</div>
+                    <h5>No Audit Logs Recorded Yet</h5>
+                    <p class="small">Administrative modifications will be tracked and displayed here automatically.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0" style="font-size: .88rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 140px;">Timestamp (UTC)</th>
+                                <th style="width: 130px;">Action</th>
+                                <th style="width: 120px;">Admin</th>
+                                <th>Details</th>
+                                <th style="width: 100px;">IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model.RecentAuditLogs)
+                            {
+                                <tr>
+                                    <td class="text-muted">@log.TimestampUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td><span class="badge bg-primary-subtle text-primary fw-bold">@log.Action</span></td>
+                                    <td class="fw-semibold">@log.PerformedBy</td>
+                                    <td>@log.Details</td>
+                                    <td class="text-muted">@(log.IpAddress ?? "Local")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
 </div>
 
 <!-- ============================================================== -->
-<!-- PROFESSIONAL MODAL: RECORD STUDENT SEMESTER EXAMINATION MARKS -->
+<!-- RECORD STUDENT SEMESTER EXAMINATION MARKS MODAL -->
 <!-- ============================================================== -->
 <div class="modal fade" id="recordSemesterMarksModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
@@ -397,28 +485,35 @@
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            
+
             <form asp-action="SaveSemesterMarks" method="post" id="semesterMarksForm" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto; min-height: 0; margin-bottom: 0;">
                 <div class="modal-body p-4" style="overflow-y: auto; flex: 1 1 auto; max-height: calc(90vh - 140px);">
-                    <!-- Step 1: Select Student & Semester -->
+                    <!-- Step 1: Select Student & Semester & Publication Status -->
                     <div class="row g-3 p-3 mb-4 rounded-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <label class="form-label fw-bold" for="batch-student-select">1. Select Student</label>
                             <select id="batch-student-select" name="StudentId" asp-items="Model.Students" class="form-select shadow-sm" required onchange="onStudentOrTermChanged()">
                                 <option value="">-- Choose Student --</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label fw-bold" for="batch-term-select">2. Select Semester</label>
                             <select id="batch-term-select" name="AcademicTermId" asp-items="Model.Terms" class="form-select shadow-sm" required onchange="onStudentOrTermChanged()">
                                 <option value="">-- Choose Semester --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">3. Visibility</label>
+                            <select name="IsPublished" class="form-select shadow-sm">
+                                <option value="true" selected>Publish to Student</option>
+                                <option value="false">Save as Draft (Hidden)</option>
                             </select>
                         </div>
                     </div>
 
                     <!-- Step 2: Subject Units Table with Live Grade Calculation -->
                     <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
-                        <span>3. Enter Marks for Each Unit</span>
+                        <span>Enter Marks for Each Unit</span>
                         <span class="text-muted small fw-normal">(Enter score between 0 and 100)</span>
                     </h6>
 
@@ -428,6 +523,7 @@
                                 <tr>
                                     <th style="width: 50px; text-align: center; color: white;">#</th>
                                     <th style="color: white;">Unit / Subject Title</th>
+                                    <th style="width: 70px; text-align: center; color: white;">Credits</th>
                                     <th style="width: 160px; text-align: center; color: white;">Score (0–100)</th>
                                     <th style="width: 100px; text-align: center; color: white;">Grade</th>
                                 </tr>
@@ -445,6 +541,7 @@
                                             <input type="hidden" name="Marks[@index].SubjectName" value="@subject.Name" />
                                             <input type="hidden" name="Marks[@index].SubjectCode" value="@subject.Code" />
                                         </td>
+                                        <td style="text-align: center; color: #64748b;">@subject.CreditHours</td>
                                         <td style="text-align: center;">
                                             <div class="input-group input-group-sm justify-content-center" style="max-width: 130px; margin: 0 auto;">
                                                 <input type="number" 
@@ -497,7 +594,7 @@
 
                 <div class="modal-footer bg-light flex-shrink-0" style="border-top: 1px solid #e2e8f0;">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-portal px-4 py-2 fw-semibold">
+                    <button type="submit" class="btn btn-gsu-primary px-4 py-2 fw-semibold">
                         Save Semester Marks
                     </button>
                 </div>
@@ -506,44 +603,57 @@
     </div>
 </div>
 
-<!-- MODAL: REGISTER STUDENT -->
+<!-- MODAL: REGISTER STUDENT (With Full Academic Information) -->
 <div class="modal fade" id="newStudentModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Register Student & Credentials</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header" style="background-color: #1e3a8a; color: white;">
+                <h5 class="modal-title fw-bold">Register Student & Academic Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form asp-action="AddStudent" method="post">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label" for="student-full-name">Full Name</label>
-                        <input id="student-full-name" name="FullName" class="form-control" placeholder="e.g. Ahmed Ali Mohamed" maxlength="150" required />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="student-number">Student ID / Roll Number</label>
-                        <input id="student-number" name="StudentNumber" class="form-control" placeholder="e.g. GSU-IT-2026-001" maxlength="40" required />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="student-username">Portal Username</label>
-                        <input id="student-username" name="UserName" class="form-control" placeholder="e.g. ahmed.ali" maxlength="256" autocomplete="off" required />
-                        <div class="form-text">The student will use this username to sign in to the portal.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="student-password">Password</label>
-                        <input id="student-password" name="Password" type="password" class="form-control" minlength="6" autocomplete="new-password" placeholder="Min. 6 chars (e.g. 123456 or student123)" required />
-                        <div class="form-text">Minimum 6 characters. Numbers, letters or symbols.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="student-class">Class Enrollment</label>
-                        <select id="student-class" name="ClassId" asp-items="Model.Classes" class="form-select" required>
-                            <option value="">Select Class</option>
-                        </select>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-full-name">Full Name</label>
+                            <input id="student-full-name" name="FullName" class="form-control" placeholder="e.g. Mohamed Said Muse" maxlength="150" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-number">Student ID / Registration No</label>
+                            <input id="student-number" name="StudentNumber" class="form-control" placeholder="e.g. Mohaan111" maxlength="40" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-username">Portal Username</label>
+                            <input id="student-username" name="UserName" class="form-control" placeholder="e.g. mohaan111" maxlength="256" autocomplete="off" required />
+                            <div class="form-text">Student uses this to sign in.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-password">Password</label>
+                            <input id="student-password" name="Password" type="password" class="form-control" minlength="6" autocomplete="new-password" placeholder="Min. 6 chars (e.g. student@123)" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-class">Class Enrollment</label>
+                            <select id="student-class" name="ClassId" asp-items="Model.Classes" class="form-select" required>
+                                <option value="">Select Class</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-intake">Intake Year</label>
+                            <input id="student-intake" name="IntakeYear" class="form-control" value="2024" maxlength="20" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-dept">Department Name</label>
+                            <input id="student-dept" name="DepartmentName" class="form-control" value="IT" maxlength="100" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="student-faculty">Faculty Name</label>
+                            <input id="student-faculty" name="FacultyName" class="form-control" value="BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" maxlength="150" required />
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-portal">Create Student Account</button>
+                    <button type="submit" class="btn btn-gsu-primary px-4">Create Student Account</button>
                 </div>
             </form>
         </div>
@@ -554,6 +664,18 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
+        function filterStudentsTable() {
+            let input = document.getElementById('studentSearchInput');
+            let filter = input.value.toLowerCase();
+            let table = document.getElementById('studentsTable');
+            let trs = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            for (let i = 0; i < trs.length; i++) {
+                let text = trs[i].textContent.toLowerCase();
+                trs[i].style.display = text.includes(filter) ? '' : 'none';
+            }
+        }
+
         function calculateLetter(score) {
             if (score === null || score === undefined || isNaN(score) || score === '') return '';
             let num = parseFloat(score);
@@ -569,11 +691,11 @@
         }
 
         function getGradeColor(grade) {
-            if (grade.startsWith('A')) return '#16a34a'; // green
-            if (grade.startsWith('B')) return '#2563eb'; // blue
-            if (grade.startsWith('C')) return '#ca8a04'; // yellow/amber
-            if (grade.startsWith('D')) return '#ea580c'; // orange
-            return '#dc2626'; // red
+            if (grade.startsWith('A')) return '#16a34a';
+            if (grade.startsWith('B')) return '#2563eb';
+            if (grade.startsWith('C')) return '#ca8a04';
+            if (grade.startsWith('D')) return '#ea580c';
+            return '#dc2626';
         }
 
         function onScoreInputChanged(inputElem) {
@@ -639,7 +761,6 @@
         }
 
         function openMarksModal() {
-            // Reset fields
             document.querySelectorAll('.subject-score-input').forEach(input => {
                 input.value = '';
             });
@@ -672,7 +793,6 @@
                 return;
             }
 
-            // Fetch any existing marks for this student and semester
             fetch('/Admin/GetStudentSemesterMarks?studentId=' + studentId + '&termId=' + termId)
                 .then(response => {
                     if (!response.ok) return null;

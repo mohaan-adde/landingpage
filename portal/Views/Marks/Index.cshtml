@@ -1,35 +1,67 @@
 @model portal.Models.StudentMarksViewModel
 @{
-    ViewData["Title"] = "Semester Examination Results";
+    ViewData["Title"] = "Student Results — Global Science University";
 }
 
-<div class="container py-3" style="max-width: 980px;">
-    <!-- Student Header Banner -->
-    <div class="card p-3 mb-4 shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; border: none; border-radius: .75rem;">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <img src="~/images/gsu-logo.png" alt="GSU Logo" style="width: 50px; height: 50px; object-fit: contain; background: white; border-radius: 50%; padding: 2px;" />
+<div class="container py-3" style="max-width: 1040px;">
+    
+    <!-- Title Banner Matching University Screenshot -->
+    <div class="text-center mb-4">
+        <h2 class="gsu-results-title mb-1">STUDENT RESULTS</h2>
+        <div class="small text-muted">Global Science University • Official Examination Portal</div>
+    </div>
+
+    <!-- Student Details Card (Exact Match to GSU University Portal) -->
+    <div class="card shadow-sm mb-4 border-0 gsu-details-box">
+        <h3 class="gsu-box-title">STUDENT DETAILS</h3>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <span class="gsu-detail-label">Fullnames:</span>
+                    <span class="gsu-detail-value ms-2 fw-semibold">@Model.StudentName</span>
+                </div>
+                <div class="mb-2">
+                    <span class="gsu-detail-label">Reg.No:</span>
+                    <span class="gsu-detail-value ms-2 fw-semibold">@Model.StudentNumber</span>
+                </div>
                 <div>
-                    <h2 class="h5 fw-bold mb-0">@Model.StudentName</h2>
-                    <div class="d-flex gap-3 text-white-50 small mt-1">
-                        <span><strong>Student ID:</strong> @Model.StudentNumber</span>
-                        <span>•</span>
-                        <span><strong>Class:</strong> @Model.ClassName</span>
-                    </div>
+                    <span class="gsu-detail-label">Intake Year:</span>
+                    <span class="gsu-detail-value ms-2">@Model.IntakeYear</span>
                 </div>
             </div>
-            <div class="text-md-end">
-                <span class="badge bg-white text-dark px-3 py-2 fw-semibold">Global Student Portal</span>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <span class="gsu-detail-label">Department Name:</span>
+                    <span class="gsu-detail-value ms-2 fw-semibold">@Model.DepartmentName</span>
+                </div>
+                <div>
+                    <span class="gsu-detail-label">Faculty Name:</span>
+                    <span class="gsu-detail-value ms-2">@Model.FacultyName</span>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Semester Selector Dropdown (Matching University Portal Design) -->
-    <div class="card p-4 mb-4 shadow-sm text-center" style="border-radius: .75rem;">
-        <form method="get" asp-action="Index" class="d-flex flex-column align-items-center">
-            <div class="w-100 mb-3" style="max-width: 480px;">
-                <select name="termId" class="form-select text-center fw-medium py-2 shadow-sm" style="font-size: 1rem; border-color: #cbd5e1;" onchange="this.form.submit()">
-                    <option value="">~~~ SELECT SEMESTER TO VIEW RESULTS ~~~</option>
+    <!-- My Result Details Section -->
+    <div class="card shadow-sm mb-4 border-0 gsu-details-box">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="gsu-box-title mb-0">MY RESULT DETAILS</h3>
+            @if (Model.Marks.Count > 0)
+            {
+                <a asp-action="DownloadPdf" asp-route-termId="@Model.SelectedTermId" class="btn btn-sm btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Download PDF</span>
+                </a>
+            }
+        </div>
+
+        <!-- Semester Selector Dropdown -->
+        <form method="get" asp-action="Index" class="d-flex flex-column align-items-center mb-4">
+            <div class="w-100 mb-3" style="max-width: 520px;">
+                <select name="termId" class="form-select text-center fw-medium py-2 shadow-sm" style="font-size: .95rem; border-color: #cbd5e1;" onchange="this.form.submit()">
+                    <option value="">--- SELECT SEMESTER TO VIEW RESULTS ---</option>
                     @foreach (var term in Model.AvailableTerms)
                     {
                         if (term.Selected)
@@ -43,36 +75,40 @@
                     }
                 </select>
             </div>
-            <button type="submit" class="btn px-4 py-2 text-white fw-semibold shadow-sm" style="background-color: #242954; min-width: 140px; border-radius: .375rem;">
+            <button type="submit" class="btn px-4 py-2 text-white fw-semibold shadow-sm" style="background-color: #242954; min-width: 150px; border-radius: .375rem;">
                 View Results
             </button>
         </form>
-    </div>
 
-    @if (Model.Marks.Count > 0)
-    {
-        <!-- Results Table (Matching Exact Screenshot Styling) -->
-        <div class="card shadow-sm mb-4" style="border: 1px solid #e2e8f0; border-radius: .5rem; overflow: hidden;">
-            <div class="table-responsive">
-                <table class="table align-middle mb-0" style="font-size: .95rem;">
+        @if (Model.Marks.Count > 0)
+        {
+            <!-- Results Table (Matching Exact Screenshot Styling) -->
+            <div class="table-responsive mb-4 shadow-sm" style="border: 1px solid #e2e8f0; border-radius: .4rem; overflow: hidden;">
+                <table class="table align-middle mb-0 gsu-results-table">
                     <thead>
-                        <tr style="background-color: #1e252b; color: #ffffff;">
-                            <th scope="col" style="width: 50px; padding: 1rem .75rem; text-align: center; border: none;">#</th>
-                            <th scope="col" style="padding: 1rem 1rem; border: none;">Unit Name</th>
-                            <th scope="col" style="padding: 1rem 1rem; border: none;">Semester</th>
-                            <th scope="col" style="padding: 1rem 1rem; border: none; text-align: center;">Marks</th>
-                            <th scope="col" style="padding: 1rem 1rem; border: none; text-align: center;">Grade</th>
+                        <tr>
+                            <th scope="col" style="width: 50px; text-align: center;">#</th>
+                            <th scope="col">Unit Name</th>
+                            <th scope="col">Semester</th>
+                            <th scope="col" style="text-align: center;">Marks</th>
+                            <th scope="col" style="text-align: center;">Grade</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var mark in Model.Marks)
                         {
-                            <tr style="border-bottom: 1px solid #edf2f7;">
-                                <td style="padding: 1rem .75rem; text-align: center; color: #64748b;">@mark.UnitNumber</td>
-                                <td style="padding: 1rem 1rem; font-weight: 500; color: #1e293b;">@mark.Subject</td>
-                                <td style="padding: 1rem 1rem; color: #475569; font-size: .875rem;">@mark.Term</td>
-                                <td style="padding: 1rem 1rem; text-align: center; font-weight: 600; color: #1e293b;">@mark.Score</td>
-                                <td style="padding: 1rem 1rem; text-align: center; font-weight: 700; color: @(mark.Grade.StartsWith("A") ? "#16a34a" : mark.Grade.StartsWith("B") ? "#2563eb" : mark.Grade.StartsWith("C") ? "#ca8a04" : "#dc2626");">
+                            <tr>
+                                <td style="text-align: center; color: #64748b;">@mark.UnitNumber</td>
+                                <td class="fw-medium text-dark">
+                                    @mark.Subject
+                                    @if (!string.IsNullOrEmpty(mark.CourseCode))
+                                    {
+                                        <span class="badge bg-light text-secondary ms-2" style="font-size: .75rem;">@mark.CourseCode</span>
+                                    }
+                                </td>
+                                <td class="text-muted" style="font-size: .88rem;">@mark.Term</td>
+                                <td style="text-align: center; font-weight: 600; color: #0f172a;">@mark.Score.ToString("0.##")</td>
+                                <td style="text-align: center; font-weight: 700; color: @(mark.Grade.StartsWith("A") ? "#16a34a" : mark.Grade.StartsWith("B") ? "#2563eb" : mark.Grade.StartsWith("C") ? "#ca8a04" : "#dc2626");">
                                     @mark.Grade
                                 </td>
                             </tr>
@@ -82,32 +118,50 @@
             </div>
 
             <!-- Summary Section at Bottom (Matching Screenshot Exact Output) -->
-            <div class="p-4" style="background-color: #ffffff; border-top: 2px solid #e2e8f0;">
-                <div style="max-width: 420px;">
-                    <div class="d-flex justify-content-between py-2" style="border-bottom: 1px solid #f1f5f9;">
-                        <span class="text-secondary" style="font-weight: 500;">Total Average marks:</span>
-                        <span class="fw-bold" style="color: #0f172a; font-size: 1.05rem;">@Model.TotalAverageMarks</span>
+            <div class="row align-items-center g-3">
+                <div class="col-md-6 col-lg-5">
+                    <div class="gsu-summary-card shadow-sm">
+                        <div class="gsu-summary-row">
+                            <span class="gsu-summary-label">Total Average marks:</span>
+                            <span class="gsu-summary-val">@Model.TotalAverageMarks</span>
+                        </div>
+                        <div class="gsu-summary-row">
+                            <span class="gsu-summary-label">Done Units:</span>
+                            <span class="gsu-summary-val">@Model.DoneUnits</span>
+                        </div>
+                        <div class="gsu-summary-row" style="border-bottom: none;">
+                            <span class="gsu-summary-label">Overall Grade:</span>
+                            <span class="gsu-summary-val" style="font-size: 1.15rem; color: @(Model.OverallGrade.StartsWith("A") ? "#16a34a" : Model.OverallGrade.StartsWith("B") ? "#2563eb" : "#ca8a04");">
+                                @Model.OverallGrade
+                            </span>
+                        </div>
                     </div>
-                    <div class="d-flex justify-content-between py-2" style="border-bottom: 1px solid #f1f5f9;">
-                        <span class="text-secondary" style="font-weight: 500;">Done Units:</span>
-                        <span class="fw-bold" style="color: #0f172a; font-size: 1.05rem;">@Model.DoneUnits</span>
-                    </div>
-                    <div class="d-flex justify-content-between py-2">
-                        <span class="text-secondary" style="font-weight: 500;">Overall Grade:</span>
-                        <span class="fw-bold" style="font-size: 1.15rem; color: @(Model.OverallGrade.StartsWith("A") ? "#16a34a" : Model.OverallGrade.StartsWith("B") ? "#2563eb" : "#ca8a04");">
-                            @Model.OverallGrade
-                        </span>
+                </div>
+
+                <div class="col-md-6 col-lg-7">
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                        <a asp-action="DownloadPdf" asp-route-termId="@Model.SelectedTermId" class="btn btn-gsu-primary px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Download Official Result PDF</span>
+                        </a>
+                        <a asp-action="History" class="btn btn-outline-secondary px-3 py-2 fw-semibold shadow-sm">
+                            View All Semesters History
+                        </a>
                     </div>
                 </div>
             </div>
-        </div>
-    }
-    else
-    {
-        <div class="card p-5 text-center shadow-sm" style="border-radius: .75rem;">
-            <div style="font-size: 3rem; margin-bottom: 1rem; opacity: .4;">📝</div>
-            <h5 class="fw-bold">No Examination Results Found</h5>
-            <p class="text-muted mb-0">No grades have been published for @Model.SelectedTermName yet. Please select another semester or check back later.</p>
-        </div>
-    }
+        }
+        else
+        {
+            <div class="p-5 text-center my-3 bg-light rounded-3 border">
+                <div style="font-size: 2.8rem; opacity: .4;" class="mb-2">📋</div>
+                <h5 class="fw-bold text-dark">No Examination Results Published Yet</h5>
+                <p class="text-muted mb-0 small">
+                    There are no published grades found for <strong>@Model.SelectedTermName</strong>. Please select another semester or check back once the faculty publishes the final marks.
+                </p>
+            </div>
+        }
+    </div>
 </div>

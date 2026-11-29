@@ -9,20 +9,12 @@ public static class IdentityBootstrapper
 {
     public static async Task SeedAdminAsync(IServiceProvider services, IConfiguration configuration)
     {
-        var userName = configuration["BootstrapAdmin:Username"];
-        var password = configuration["BootstrapAdmin:Password"];
-        if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
-        {
-            throw new InvalidOperationException(
-                "Configure BootstrapAdmin:Username and BootstrapAdmin:Password before starting the application.");
-        }
-
         using var scope = services.CreateScope();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var dbContext = scope.ServiceProvider.GetRequiredService<PortalDbContext>();
 
-        // 1. Ensure Roles Exist
+        // Ensure roles exist
         foreach (var roleName in new[] { "Admin", "Student" })
         {
             if (!await roleManager.RoleExistsAsync(roleName))
@@ -32,24 +24,39 @@ public static class IdentityBootstrapper
             }
         }
 
-        // 2. Ensure Bootstrap Admin Exists
-        var user = await userManager.FindByNameAsync(userName);
-        if (user is null)
+        var userName = configuration["BootstrapAdmin:Username"] ?? configuration["BootstrapAdmin__Username"];
+        var password = configuration["BootstrapAdmin:Password"] ?? configuration["BootstrapAdmin__Password"];
+
+        if (!string.IsNullOrWhiteSpace(userName) && !string.IsNullOrWhiteSpace(password))
         {
-            user = new ApplicationUser
+            var user = await userManager.FindByNameAsync(userName);
+            if (user is null)
             {
-                UserName = userName,
-                FullName = "System Administrator"
-            };
-            var userResult = await userManager.CreateAsync(user, password);
-            EnsureSucceeded(userResult, "creating the bootstrap admin");
+                user = new ApplicationUser
+                {
+                    UserName = userName,
+                    FullName = "System Administrator"
+                };
+                var userResult = await userManager.CreateAsync(user, password);
+                EnsureSucceeded(userResult, "creating the bootstrap admin");
+            }
+
+            if (!await userManager.IsInRoleAsync(user, "Admin"))
+            {
+                var adminResult = await userManager.AddToRoleAsync(user, "Admin");
+                EnsureSucceeded(adminResult, "assigning the Admin role");
+            }
         }
 
-        if (!await userManager.IsInRoleAsync(user, "Admin"))
-        {
-            var adminResult = await userManager.AddToRoleAsync(user, "Admin");
-            EnsureSucceeded(adminResult, "assigning the Admin role");
-        }
+        // Backward compatibility: Ensure existing marks and assessments are published by default
+        await dbContext.Database.ExecuteSqlRawAsync(
+            @"UPDATE ""Assessments"" SET ""IsPublished"" = TRUE, ""Status"" = 'Published' WHERE ""Status"" IS NULL OR ""Status"" = '';
+              UPDATE ""Marks"" SET ""IsPublished"" = TRUE WHERE ""IsPublished"" IS FALSE;
+              UPDATE ""Students"" SET ""FacultyName"" = 'BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY' WHERE ""FacultyName"" IS NULL OR ""FacultyName"" = '';
+              UPDATE ""Students"" SET ""DepartmentName"" = 'IT' WHERE ""DepartmentName"" IS NULL OR ""DepartmentName"" = '';
+              UPDATE ""Students"" SET ""IntakeYear"" = '2024' WHERE ""IntakeYear"" IS NULL OR ""IntakeYear"" = '';
+              UPDATE ""Students"" SET ""AcademicLevel"" = 'Year Three' WHERE ""AcademicLevel"" IS NULL OR ""AcademicLevel"" = '';
+              UPDATE ""Subjects"" SET ""CreditHours"" = 3 WHERE ""CreditHours"" = 0;");
 
         // 3. Remove Grade 10 to 12 / High School Classes
         var oldGradeClasses = await dbContext.Classes

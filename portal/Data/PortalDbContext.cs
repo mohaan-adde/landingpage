@@ -13,6 +13,7 @@ public class PortalDbContext(DbContextOptions<PortalDbContext> options)
     public DbSet<AcademicTerm> AcademicTerms => Set<AcademicTerm>();
     public DbSet<Assessment> Assessments => Set<Assessment>();
     public DbSet<Mark> Marks => Set<Mark>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

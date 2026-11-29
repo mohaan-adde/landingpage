@@ -14,6 +14,9 @@ public class AdminDashboardViewModel
     public int TotalAssessments => AssessmentRows.Count;
     public int TotalMarks => MarkRows.Count;
 
+    public int PublishedMarks => MarkRows.Count(m => m.IsPublished);
+    public int PendingMarks => MarkRows.Count(m => !m.IsPublished);
+
     public IReadOnlyList<SelectListItem> Classes { get; set; } = [];
     public IReadOnlyList<SelectListItem> Subjects { get; set; } = [];
     public IReadOnlyList<SubjectItemViewModel> SubjectList { get; set; } = [];
@@ -23,6 +26,7 @@ public class AdminDashboardViewModel
     public IReadOnlyList<AdminStudentRow> StudentRows { get; set; } = [];
     public IReadOnlyList<AdminAssessmentRow> AssessmentRows { get; set; } = [];
     public IReadOnlyList<AdminMarkRow> MarkRows { get; set; } = [];
+    public IReadOnlyList<AuditLog> RecentAuditLogs { get; set; } = [];
 }
 
 public class SubjectItemViewModel
@@ -30,6 +34,7 @@ public class SubjectItemViewModel
     public int Id { get; set; }
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    public int CreditHours { get; set; } = 3;
 }
 
 public class AdminStudentRow
@@ -40,6 +45,10 @@ public class AdminStudentRow
     public string Name { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
     public string ClassName { get; set; } = string.Empty;
+    public string FacultyName { get; set; } = string.Empty;
+    public string DepartmentName { get; set; } = string.Empty;
+    public string IntakeYear { get; set; } = string.Empty;
+    public string AcademicLevel { get; set; } = string.Empty;
     public int TotalMarks { get; set; }
 }
 
@@ -52,6 +61,8 @@ public class AdminAssessmentRow
     public string TermName { get; set; } = string.Empty;
     public decimal MaxScore { get; set; }
     public DateOnly AssessmentDate { get; set; }
+    public bool IsPublished { get; set; } = true;
+    public string Status { get; set; } = "Published";
 }
 
 public class AdminMarkRow
@@ -64,6 +75,7 @@ public class AdminMarkRow
     public string TermName { get; set; } = string.Empty;
     public decimal Score { get; set; }
     public decimal MaxScore { get; set; }
+    public bool IsPublished { get; set; } = true;
     public decimal Percentage => MaxScore > 0 ? Math.Round((Score / MaxScore) * 100, 1) : 0;
     public string Grade => StudentMarksViewModel.CalculateGrade(Score);
 }
@@ -75,6 +87,8 @@ public class SaveSemesterMarksViewModel
 
     [Required]
     public int AcademicTermId { get; set; }
+
+    public bool IsPublished { get; set; } = true;
 
     public List<SubjectMarkInput> Marks { get; set; } = [];
 }
@@ -100,6 +114,9 @@ public class AddSubjectViewModel
 
     [Required, StringLength(100)]
     public string Name { get; set; } = string.Empty;
+
+    [Range(1, 12)]
+    public int CreditHours { get; set; } = 3;
 }
 
 public class AddTermViewModel
@@ -120,8 +137,10 @@ public class AddAssessmentViewModel
     public int SubjectId { get; set; }
     public int AcademicTermId { get; set; }
     [Range(0.01, 99999.99)]
-    public decimal MaxScore { get; set; }
+    public decimal MaxScore { get; set; } = 100;
     public DateOnly AssessmentDate { get; set; }
+    public bool IsPublished { get; set; } = true;
+    public string Status { get; set; } = "Published";
 }
 
 public class AddStudentViewModel
@@ -139,6 +158,18 @@ public class AddStudentViewModel
     public string Password { get; set; } = string.Empty;
 
     public int ClassId { get; set; }
+
+    [StringLength(150)]
+    public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
+
+    [StringLength(100)]
+    public string DepartmentName { get; set; } = "IT";
+
+    [StringLength(20)]
+    public string IntakeYear { get; set; } = "2024";
+
+    [StringLength(50)]
+    public string AcademicLevel { get; set; } = "Year Three";
 }
 
 public class ResetStudentPasswordViewModel
@@ -154,6 +185,7 @@ public class AddMarkViewModel
     public int AssessmentId { get; set; }
     [Range(0, 99999.99)]
     public decimal Score { get; set; }
+    public bool IsPublished { get; set; } = true;
 }
 
 public class UpdateMarkViewModel
@@ -161,4 +193,5 @@ public class UpdateMarkViewModel
     public int MarkId { get; set; }
     [Range(0, 99999.99)]
     public decimal Score { get; set; }
+    public bool IsPublished { get; set; } = true;
 }

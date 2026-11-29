@@ -20,16 +20,17 @@
     <div class="d-flex justify-content-center gap-3 mt-4">
         @if (User.IsInRole("Student"))
         {
-            <a class="btn btn-portal btn-lg px-4" asp-controller="Marks" asp-action="Index">View My Grades</a>
+            <a class="btn btn-gsu-primary btn-lg px-4" asp-controller="Marks" asp-action="Dashboard">Go to Student Dashboard</a>
+            <a class="btn btn-outline-primary btn-lg px-4 fw-semibold" asp-controller="Marks" asp-action="Index">View Exam Results</a>
         }
         else if (User.IsInRole("Admin"))
         {
-            <a class="btn btn-portal btn-lg px-4" asp-controller="Admin" asp-action="Index">Open Admin Dashboard</a>
+            <a class="btn btn-gsu-primary btn-lg px-4" asp-controller="Admin" asp-action="Index">Open Admin Dashboard</a>
         }
         else
         {
-            <a class="btn btn-portal btn-lg px-4 shadow-sm" asp-controller="Account" asp-action="Login">
-                Sign In to Portal
+            <a class="btn btn-gsu-primary btn-lg px-4 shadow-sm" asp-controller="Account" asp-action="Login">
+                Sign In to Student Portal
             </a>
         }
     </div>

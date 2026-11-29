@@ -5,10 +5,14 @@ using portal.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.HttpOverrides;
 
+LoadDotEnv();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddSingleton<IPdfExportService, PdfExportService>();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
@@ -71,3 +75,56 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+static void LoadDotEnv()
+{
+    var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+    while (directory is not null)
+    {
+        var envFile = Path.Combine(directory.FullName, ".env");
+        if (File.Exists(envFile))
+        {
+            var lineNumber = 0;
+            foreach (var rawLine in File.ReadLines(envFile))
+            {
+                lineNumber++;
+                var line = rawLine.Trim();
+                if (line.Length == 0 || line.StartsWith('#'))
+                {
+                    continue;
+                }
+
+                var separator = line.IndexOf('=');
+                if (separator <= 0)
+                {
+                    throw new InvalidDataException(
+                        $"Invalid .env entry at {envFile}:{lineNumber}. Expected KEY=VALUE.");
+                }
+
+                var key = line[..separator].Trim();
+                var value = line[(separator + 1)..].Trim();
+                if (key.Length == 0)
+                {
+                    throw new InvalidDataException(
+                        $"Invalid .env entry at {envFile}:{lineNumber}. The key cannot be empty.");
+                }
+
+                if (value.Length >= 2 &&
+                    ((value[0] == '"' && value[^1] == '"') ||
+                     (value[0] == '\'' && value[^1] == '\'')))
+                {
+                    value = value[1..^1];
+                }
+
+                if (!string.IsNullOrWhiteSpace(value) && Environment.GetEnvironmentVariable(key) is null)
+                {
+                    Environment.SetEnvironmentVariable(key, value);
+                }
+            }
+
+            return;
+        }
+
+        directory = directory.Parent;
+    }
+}
