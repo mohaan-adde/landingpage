@@ -1,0 +1,78 @@
+@model portal.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Student Login";
+    ViewData["HideNavbar"] = true;
+}
+
+<div class="gsu-login-page d-flex align-items-center justify-content-center min-vh-100 position-relative">
+    <!-- University Background Watermark -->
+    <div class="gsu-watermark-logo">
+        <img src="~/images/gsu-logo.png" alt="GSU Watermark" />
+    </div>
+
+    <div class="gsu-login-card card shadow-lg border-0 position-relative text-center p-4 p-sm-5" style="width: 100%; max-width: 430px; z-index: 10; border-radius: 1rem;">
+        
+        <!-- Graduation Icon (Matching Screenshot Exactly) -->
+        <div class="mb-3 d-flex justify-content-center">
+            <div class="gsu-login-icon-circle shadow-sm" style="background: #eef2ff; border-color: #c7d2fe;">
+                <svg width="42" height="42" fill="#242954" viewBox="0 0 24 24">
+                    <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 3.33L18.42 9 12 12.5 5.58 9 12 6.33zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+                </svg>
+            </div>
+        </div>
+
+        <h2 class="fw-bold text-uppercase mb-1" style="color: #242954; font-size: 1.35rem; letter-spacing: .05em;">
+            STUDENT LOGIN
+        </h2>
+        <p class="text-muted small mb-4">Global Science University (GSU) Exam Portal</p>
+
+        <form asp-action="StudentLogin" method="post" class="text-start">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" style="@(ViewData.ModelState.ErrorCount > 0 ? "" : "display:none")"></div>
+
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label small fw-semibold text-secondary mb-1">Username / Student ID</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+                    <input asp-for="UserName" class="form-control border-start-0 ps-0 bg-light" placeholder="Enter student username" autocomplete="username" required />
+                </div>
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label small fw-semibold text-secondary mb-1">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0 text-muted">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+                    <input asp-for="Password" class="form-control border-start-0 ps-0 bg-light" placeholder="Enter student password" autocomplete="current-password" required />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label text-muted small">Remember login session</label>
+            </div>
+
+            <button type="submit" class="btn w-100 py-2 text-white fw-bold shadow-sm gsu-btn-signin" style="background-color: #242954; font-size: .95rem; border-radius: .4rem;">
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top text-center text-muted small d-flex justify-content-between align-items-center">
+            <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">← University Home</a>
+            <a asp-action="AdminLogin" class="text-decoration-none text-primary fw-semibold">Admin Login →</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

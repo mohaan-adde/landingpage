@@ -290,3 +290,269 @@ body.bg-gsu {
   .gsu-results-table { font-size: 0.85rem; }
   .gsu-results-table thead th, .gsu-results-table tbody td { padding: 0.6rem 0.5rem; }
 }
+
+/* ===== Unified App Shell (Sidebar + Topbar) ===== */
+body {
+  overflow-x: clip;
+}
+
+.gsu-app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.gsu-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #172554 0%, #0f172a 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  z-index: 1045;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 2px 0 12px rgba(15, 23, 42, 0.12);
+}
+
+@media (min-width: 992px) {
+  .gsu-main-wrapper {
+    margin-left: 260px;
+  }
+}
+
+.gsu-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gsu-sidebar-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 2px;
+  object-fit: contain;
+}
+
+.gsu-sidebar-brand {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.gsu-sidebar-sub {
+  font-size: 0.72rem;
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.gsu-sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gsu-sidebar-section {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.45);
+  padding: 0.85rem 0.75rem 0.25rem;
+}
+
+.gsu-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.gsu-sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.gsu-sidebar-link.active {
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+.gsu-sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.gsu-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gsu-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--gsu-border);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.gsu-main-content {
+  padding: 1.5rem;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  animation: gsuFadeIn 0.22s ease-out;
+}
+
+.gsu-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 1040;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.gsu-sidebar-backdrop.show {
+  display: block;
+  opacity: 1;
+}
+
+/* Unified Hero, Surface & Stat Cards */
+.gsu-hero-card {
+  background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+  color: #ffffff;
+  border-radius: 0.75rem;
+  padding: 1.75rem 2rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.gsu-surface-card {
+  background: #ffffff;
+  border-color: var(--gsu-border) !important;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.gsu-surface-card:hover {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+}
+
+.gsu-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.625rem;
+  background: #eff6ff;
+  color: var(--gsu-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dbeafe;
+}
+
+.gsu-stat-card {
+  background: #ffffff;
+  border: 1px solid var(--gsu-border);
+  border-top: 3px solid var(--gsu-navy);
+  border-radius: 0.625rem;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.gsu-stat-card.stat-success { border-top-color: #16a34a; }
+.gsu-stat-card.stat-warning { border-top-color: #d97706; }
+.gsu-stat-card.stat-danger { border-top-color: #dc2626; }
+
+@media (max-width: 575.98px) {
+  .gsu-hero-card { padding: 1.25rem; }
+}
+
+/* Smooth Transitions & Subtle Animations */
+.card, .btn, .form-control, .form-select, .nav-link {
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+}
+
+.modal.fade .modal-dialog {
+  transition: transform 0.2s ease-out;
+  transform: scale(0.97);
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1);
+}
+
+@keyframes gsuFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 991.98px) {
+  .gsu-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+  }
+
+  .gsu-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .gsu-topbar {
+    padding: 0.65rem 1rem;
+  }
+
+  .gsu-main-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .modal-dialog {
+    margin: 0.5rem;
+  }
+  .btn, .form-control, .form-select {
+    min-height: 40px;
+  }
+  .btn-sm {
+    min-height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

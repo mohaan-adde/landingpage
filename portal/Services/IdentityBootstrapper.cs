@@ -57,53 +57,19 @@ public static class IdentityBootstrapper
                 EnsureSucceeded(adminResult, "assigning the Admin role");
             }
 
-            Console.WriteLine($"[BOOTSTRAP] Admin account '{userName}' password has been set to: {password}");
+            Console.WriteLine($"[BOOTSTRAP] Administrator account '{userName}' is ready.");
         }
 
-        // Backward compatibility: Ensure existing marks and assessments are published by default
+        // Fill legacy defaults only. Never change publication state here:
+        // drafts must stay hidden from students across restarts.
         await dbContext.Database.ExecuteSqlRawAsync(
-            @"UPDATE ""Assessments"" SET ""IsPublished"" = TRUE, ""Status"" = 'Published' WHERE ""Status"" IS NULL OR ""Status"" = '';
-              UPDATE ""Marks"" SET ""IsPublished"" = TRUE WHERE ""IsPublished"" IS FALSE;
-              UPDATE ""Students"" SET ""FacultyName"" = 'BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY' WHERE ""FacultyName"" IS NULL OR ""FacultyName"" = '';
+            @"UPDATE ""Students"" SET ""FacultyName"" = 'BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY' WHERE ""FacultyName"" IS NULL OR ""FacultyName"" = '';
               UPDATE ""Students"" SET ""DepartmentName"" = 'IT' WHERE ""DepartmentName"" IS NULL OR ""DepartmentName"" = '';
               UPDATE ""Students"" SET ""IntakeYear"" = '2024' WHERE ""IntakeYear"" IS NULL OR ""IntakeYear"" = '';
-              UPDATE ""Students"" SET ""AcademicLevel"" = 'Year Three' WHERE ""AcademicLevel"" IS NULL OR ""AcademicLevel"" = '';
+              UPDATE ""Students"" SET ""AcademicLevel"" = 'Undergraduate' WHERE ""AcademicLevel"" IS NULL OR ""AcademicLevel"" = '';
               UPDATE ""Subjects"" SET ""CreditHours"" = 3 WHERE ""CreditHours"" = 0;");
 
-        // 3. Remove Grade 10 to 12 / High School Classes
-        var oldGradeClasses = await dbContext.Classes
-            .Where(c => c.Name.StartsWith("Grade") || c.Name.Contains("10") || c.Name.Contains("11") || c.Name.Contains("12"))
-            .Where(c => !c.Name.Contains("Year"))
-            .ToListAsync();
-
-        if (oldGradeClasses.Count != 0)
-        {
-            dbContext.Classes.RemoveRange(oldGradeClasses);
-            await dbContext.SaveChangesAsync();
-        }
-
-        // 4. Remove old generic high school subjects if any
-        var oldGenericSubjects = await dbContext.Subjects
-            .Where(s => s.Code == "MATH101" || s.Code == "ENG101" || s.Code == "PHY101" || s.Code == "CHEM101" || s.Code == "BIO101")
-            .ToListAsync();
-
-        if (oldGenericSubjects.Count != 0)
-        {
-            dbContext.Subjects.RemoveRange(oldGenericSubjects);
-            await dbContext.SaveChangesAsync();
-        }
-
-        // 5. Ensure Global Sciences University (GSU) Classes
-        var targetClasses = new[] { "Year Four - IT", "Year Three - IT", "Year Two - IT", "Year One - IT" };
-        foreach (var className in targetClasses)
-        {
-            if (!await dbContext.Classes.AnyAsync(c => c.Name == className))
-            {
-                dbContext.Classes.Add(new SchoolClass { Name = className });
-            }
-        }
-
-        // 6. Ensure GSU IT Year Four 1st Semester Courses / Subjects
+        // Ensure Global Sciences University (GSU) IT subjects
         var gsuSubjects = new (string Code, string Name)[]
         {
             ("ISP401", "ISP Architecture Engineering"),
@@ -129,17 +95,7 @@ public static class IdentityBootstrapper
             }
         }
 
-        // Remove obsolete 'Academic Year' term if present and unused
-        var obsoleteTerms = await dbContext.AcademicTerms
-            .Where(t => t.Name.Contains("Academic Year") && !t.Assessments.Any())
-            .ToListAsync();
-        if (obsoleteTerms.Count != 0)
-        {
-            dbContext.AcademicTerms.RemoveRange(obsoleteTerms);
-            await dbContext.SaveChangesAsync();
-        }
-
-        // 7. Ensure Complete University Semesters (Matching GSU System)
+        // Ensure the complete list of university semesters (matching the GSU system)
         var allGsuTerms = new (string Name, DateOnly Starts, DateOnly Ends)[]
         {
             ("YEAR ONE:SEM1", new DateOnly(2023, 9, 1), new DateOnly(2024, 1, 31)),
@@ -175,6 +131,68 @@ public static class IdentityBootstrapper
         }
 
         await dbContext.SaveChangesAsync();
+
+        // Remove legacy "Academic Year ..." term if present (reassigning students & assessments to YEAR ONE:SEM1)
+        var legacyTerms = await dbContext.AcademicTerms
+            .Where(t => t.Name == "Academic Year 2026-2027 (1st Semester)" || t.Name.StartsWith("Academic Year "))
+            .ToListAsync();
+
+        if (legacyTerms.Count > 0)
+        {
+            var fallbackTerm = await dbContext.AcademicTerms.FirstOrDefaultAsync(t => t.Name == "YEAR ONE:SEM1");
+            if (fallbackTerm is not null)
+            {
+                foreach (var legacyTerm in legacyTerms)
+                {
+                    await dbContext.Students
+                        .Where(s => s.SemesterId == legacyTerm.Id)
+                        .ExecuteUpdateAsync(s => s.SetProperty(p => p.SemesterId, fallbackTerm.Id));
+
+                    var legacyAssessments = await dbContext.Assessments
+                        .Where(a => a.AcademicTermId == legacyTerm.Id)
+                        .ToListAsync();
+
+                    foreach (var legacyAssessment in legacyAssessments)
+                    {
+                        var targetAssessment = await dbContext.Assessments
+                            .FirstOrDefaultAsync(a => a.AcademicTermId == fallbackTerm.Id && a.SubjectId == legacyAssessment.SubjectId);
+
+                        if (targetAssessment is null)
+                        {
+                            legacyAssessment.AcademicTermId = fallbackTerm.Id;
+                        }
+                        else
+                        {
+                            var legacyMarks = await dbContext.Marks
+                                .Where(m => m.AssessmentId == legacyAssessment.Id)
+                                .ToListAsync();
+
+                            foreach (var mark in legacyMarks)
+                            {
+                                var existsInTarget = await dbContext.Marks
+                                    .AnyAsync(m => m.AssessmentId == targetAssessment.Id && m.StudentId == mark.StudentId);
+
+                                if (existsInTarget)
+                                {
+                                    dbContext.Marks.Remove(mark);
+                                }
+                                else
+                                {
+                                    mark.AssessmentId = targetAssessment.Id;
+                                }
+                            }
+
+                            dbContext.Assessments.Remove(legacyAssessment);
+                        }
+                    }
+
+                    await dbContext.SaveChangesAsync();
+                    dbContext.AcademicTerms.Remove(legacyTerm);
+                }
+
+                await dbContext.SaveChangesAsync();
+            }
+        }
     }
 
     private static void EnsureSucceeded(IdentityResult result, string operation)

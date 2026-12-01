@@ -15,7 +15,7 @@ public class AdminController(
     UserManager<ApplicationUser> userManager,
     IAuditLogService auditLogService) : Controller
 {
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? studentId = null, int? termId = null)
     {
         var auditLogs = await dbContext.AuditLogs
             .AsNoTracking()
@@ -27,11 +27,6 @@ public class AdminController(
         {
             Message = TempData["AdminMessage"] as string,
             MessageType = TempData["AdminMessageType"] as string ?? "info",
-            Classes = await dbContext.Classes
-                .AsNoTracking()
-                .OrderBy(item => item.Name)
-                .Select(item => new SelectListItem(item.Name, item.Id.ToString()))
-                .ToListAsync(),
             Subjects = await dbContext.Subjects
                 .AsNoTracking()
                 .OrderBy(item => item.Code)
@@ -56,10 +51,9 @@ public class AdminController(
             Assessments = await dbContext.Assessments
                 .AsNoTracking()
                 .Include(item => item.Subject)
-                .Include(item => item.SchoolClass)
                 .OrderByDescending(item => item.AssessmentDate)
                 .Select(item => new SelectListItem(
-                    $"{item.Name} — {item.Subject.Name} ({item.SchoolClass.Name})",
+                    $"{item.Name} — {item.Subject.Name}",
                     item.Id.ToString()))
                 .ToListAsync(),
             Students = await dbContext.Students
@@ -73,7 +67,7 @@ public class AdminController(
             StudentRows = await dbContext.Students
                 .AsNoTracking()
                 .Include(item => item.User)
-                .Include(item => item.Class)
+                .Include(item => item.Semester)
                 .Include(item => item.Marks)
                 .OrderBy(item => item.StudentNumber)
                 .Select(item => new AdminStudentRow
@@ -83,7 +77,8 @@ public class AdminController(
                     StudentNumber = item.StudentNumber,
                     Name = item.User.FullName,
                     UserName = item.User.UserName ?? string.Empty,
-                    ClassName = item.Class.Name,
+                    SemesterId = item.SemesterId,
+                    SemesterName = item.Semester.Name,
                     FacultyName = item.FacultyName,
                     DepartmentName = item.DepartmentName,
                     IntakeYear = item.IntakeYear,
@@ -94,14 +89,12 @@ public class AdminController(
             AssessmentRows = await dbContext.Assessments
                 .AsNoTracking()
                 .Include(item => item.Subject)
-                .Include(item => item.SchoolClass)
                 .Include(item => item.AcademicTerm)
                 .OrderByDescending(item => item.AssessmentDate)
                 .Select(item => new AdminAssessmentRow
                 {
                     Id = item.Id,
                     Name = item.Name,
-                    ClassName = item.SchoolClass.Name,
                     SubjectName = item.Subject.Name,
                     TermName = item.AcademicTerm.Name,
                     MaxScore = item.MaxScore,
@@ -132,7 +125,9 @@ public class AdminController(
                     IsPublished = item.IsPublished
                 })
                 .ToListAsync(),
-            RecentAuditLogs = auditLogs
+            RecentAuditLogs = auditLogs,
+            FocusStudentId = studentId,
+            FocusTermId = termId
         };
 
         return View(viewModel);
@@ -141,17 +136,6 @@ public class AdminController(
     [HttpGet]
     public async Task<IActionResult> GetStudentSemesterMarks(int studentId, int termId)
     {
-        var student = await dbContext.Students
-            .AsNoTracking()
-            .Include(s => s.User)
-            .Include(s => s.Class)
-            .FirstOrDefaultAsync(s => s.Id == studentId);
-
-        if (student is null)
-        {
-            return NotFound(new { message = "Student not found." });
-        }
-
         var term = await dbContext.AcademicTerms
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.Id == termId);
@@ -161,21 +145,45 @@ public class AdminController(
             return NotFound(new { message = "Academic semester not found." });
         }
 
-        var allSubjects = await dbContext.Subjects
+        Student? student = null;
+        if (studentId > 0)
+        {
+            student = await dbContext.Students
+                .AsNoTracking()
+                .Include(s => s.User)
+                .Include(s => s.Semester)
+                .FirstOrDefaultAsync(s => s.Id == studentId);
+
+            if (student is null)
+            {
+                return NotFound(new { message = "Student not found." });
+            }
+        }
+
+        var semesterSubjects = await dbContext.Assessments
             .AsNoTracking()
-            .OrderBy(s => s.Code)
-            .Select(s => new { s.Id, s.Code, s.Name, s.CreditHours })
+            .Where(a => a.AcademicTermId == termId)
+            .OrderBy(a => a.Subject.Code)
+            .Select(a => new
+            {
+                a.Subject.Id,
+                a.Subject.Code,
+                a.Subject.Name,
+                a.Subject.CreditHours
+            })
             .ToListAsync();
 
-        var existingMarks = await dbContext.Marks
-            .AsNoTracking()
-            .Where(m => m.StudentId == studentId && m.Assessment.AcademicTermId == termId)
-            .Include(m => m.Assessment)
-            .ToListAsync();
+        var existingMarks = studentId > 0
+            ? await dbContext.Marks
+                .AsNoTracking()
+                .Where(m => m.StudentId == studentId && m.Assessment.AcademicTermId == termId)
+                .Include(m => m.Assessment)
+                .ToListAsync()
+            : [];
 
         var markDict = existingMarks.ToDictionary(m => m.Assessment.SubjectId, m => m.Score);
 
-        var subjectsWithScores = allSubjects.Select(s => new
+        var subjectsWithScores = semesterSubjects.Select(s => new
         {
             subjectId = s.Id,
             code = s.Code,
@@ -191,9 +199,9 @@ public class AdminController(
 
         return Json(new
         {
-            studentName = student.User.FullName,
-            studentNumber = student.StudentNumber,
-            className = student.Class.Name,
+            studentName = student?.User.FullName ?? string.Empty,
+            studentNumber = student?.StudentNumber ?? string.Empty,
+            semesterName = student?.Semester.Name ?? term.Name,
             termName = term.Name,
             subjects = subjectsWithScores,
             totalAverage = average,
@@ -235,6 +243,7 @@ public class AdminController(
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
         var savedCount = 0;
+        var removedCount = 0;
         var validScores = new List<decimal>();
 
         foreach (var item in model.Marks)
@@ -244,9 +253,8 @@ public class AdminController(
                 var score = Math.Clamp(item.Score.Value, 0, 100);
                 validScores.Add(score);
 
-                // Find or create Assessment for this class, subject, and term
+                // Find or create the semester assessment for this subject and term
                 var assessment = await dbContext.Assessments.FirstOrDefaultAsync(a =>
-                    a.SchoolClassId == student.ClassId &&
                     a.SubjectId == item.SubjectId &&
                     a.AcademicTermId == model.AcademicTermId);
 
@@ -255,7 +263,6 @@ public class AdminController(
                     assessment = new Assessment
                     {
                         Name = "Semester Final",
-                        SchoolClassId = student.ClassId,
                         SubjectId = item.SubjectId,
                         AcademicTermId = model.AcademicTermId,
                         MaxScore = 100,
@@ -265,6 +272,12 @@ public class AdminController(
                     };
                     dbContext.Assessments.Add(assessment);
                     await dbContext.SaveChangesAsync();
+                }
+                else if (model.IsPublished && !assessment.IsPublished)
+                {
+                    // Publishing marks for this unit also makes the assessment visible.
+                    assessment.IsPublished = true;
+                    assessment.Status = "Published";
                 }
 
                 // Find existing mark or add new
@@ -295,6 +308,21 @@ public class AdminController(
 
                 savedCount++;
             }
+            else
+            {
+                // An empty score means "remove this mark" so mistakes can be corrected.
+                var existingMark = await dbContext.Marks
+                    .FirstOrDefaultAsync(m =>
+                        m.StudentId == student.Id &&
+                        m.Assessment.SubjectId == item.SubjectId &&
+                        m.Assessment.AcademicTermId == model.AcademicTermId);
+
+                if (existingMark is not null)
+                {
+                    dbContext.Marks.Remove(existingMark);
+                    removedCount++;
+                }
+            }
         }
 
         await dbContext.SaveChangesAsync();
@@ -303,17 +331,17 @@ public class AdminController(
         await auditLogService.LogAsync(
             "SaveMarks",
             User.Identity?.Name ?? "Admin",
-            $"Saved {savedCount} marks for student {student.StudentNumber} ({student.User.FullName}) in term {term.Name}. Status: {(model.IsPublished ? "Published" : "Draft")}",
+            $"Saved {savedCount} marks and removed {removedCount} marks for student {student.StudentNumber} ({student.User.FullName}) in term {term.Name}. Status: {(model.IsPublished ? "Published" : "Draft")}",
             HttpContext.Connection.RemoteIpAddress?.ToString());
 
         if (validScores.Count > 0)
         {
             var avg = Math.Round(validScores.Average(), 3);
             var overallGrade = StudentMarksViewModel.CalculateGrade(avg);
-            return SetMessageAndReturn($"Semester marks saved for {student.User.FullName} ({term.Name})! Units: {savedCount}, Average: {avg}, Overall Grade: {overallGrade}", "success");
+            return SetMessageAndReturn($"Semester marks saved for {student.User.FullName} ({term.Name})! Units: {savedCount}, removed: {removedCount}, Average: {avg}, Overall Grade: {overallGrade}", "success");
         }
 
-        return SetMessageAndReturn($"Marks saved successfully for {student.User.FullName}.", "success");
+        return SetMessageAndReturn($"Marks saved for {student.User.FullName}. Removed: {removedCount}.", "success");
     }
 
     // Toggle single assessment publication
@@ -415,54 +443,6 @@ public class AdminController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddClass(AddClassViewModel model)
-    {
-        if (!ModelState.IsValid)
-        {
-            return SetMessageAndReturn("Please provide a valid class name.", "danger");
-        }
-
-        var name = model.Name.Trim();
-        if (await dbContext.Classes.AnyAsync(item => item.Name == name))
-        {
-            return SetMessageAndReturn("A class with this name already exists.", "warning");
-        }
-
-        dbContext.Classes.Add(new SchoolClass { Name = name });
-        await dbContext.SaveChangesAsync();
-
-        await auditLogService.LogAsync("AddClass", User.Identity?.Name ?? "Admin", $"Added school class: {name}");
-        return SetMessageAndReturn($"Class '{name}' added successfully.", "success");
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteClass(int classId)
-    {
-        var schoolClass = await dbContext.Classes
-            .Include(c => c.Students)
-            .Include(c => c.Assessments)
-            .FirstOrDefaultAsync(c => c.Id == classId);
-
-        if (schoolClass is null)
-        {
-            return SetMessageAndReturn("Class not found.", "danger");
-        }
-
-        if (schoolClass.Students.Any() || schoolClass.Assessments.Any())
-        {
-            return SetMessageAndReturn("Cannot delete class with enrolled students or assessments.", "warning");
-        }
-
-        dbContext.Classes.Remove(schoolClass);
-        await dbContext.SaveChangesAsync();
-
-        await auditLogService.LogAsync("DeleteClass", User.Identity?.Name ?? "Admin", $"Deleted class: {schoolClass.Name}");
-        return SetMessageAndReturn($"Class '{schoolClass.Name}' deleted successfully.", "success");
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddSubject(AddSubjectViewModel model)
     {
         if (!ModelState.IsValid)
@@ -549,17 +529,21 @@ public class AdminController(
     {
         if (!ModelState.IsValid || model.MaxScore <= 0 ||
             model.AssessmentDate == default ||
-            !await dbContext.Classes.AnyAsync(item => item.Id == model.SchoolClassId) ||
             !await dbContext.Subjects.AnyAsync(item => item.Id == model.SubjectId) ||
             !await dbContext.AcademicTerms.AnyAsync(item => item.Id == model.AcademicTermId))
         {
-            return SetMessageAndReturn("Please check assessment details, class, subject, and term selections.", "danger");
+            return SetMessageAndReturn("Please check assessment details, subject, and semester selections.", "danger");
+        }
+
+        if (await dbContext.Assessments.AnyAsync(item =>
+                item.SubjectId == model.SubjectId && item.AcademicTermId == model.AcademicTermId))
+        {
+            return SetMessageAndReturn("An assessment for this unit and semester already exists.", "warning");
         }
 
         var assessment = new Assessment
         {
             Name = model.Name.Trim(),
-            SchoolClassId = model.SchoolClassId,
             SubjectId = model.SubjectId,
             AcademicTermId = model.AcademicTermId,
             MaxScore = model.MaxScore,
@@ -588,9 +572,9 @@ public class AdminController(
             return SetMessageAndReturn($"Invalid input: {errors}", "danger");
         }
 
-        if (model.ClassId <= 0 || !await dbContext.Classes.AnyAsync(item => item.Id == model.ClassId))
+        if (model.SemesterId <= 0 || !await dbContext.AcademicTerms.AnyAsync(item => item.Id == model.SemesterId))
         {
-            return SetMessageAndReturn("Please select a valid class from the dropdown.", "warning");
+            return SetMessageAndReturn("Please select a valid semester from the dropdown.", "warning");
         }
 
         var userName = model.UserName.Trim();
@@ -632,18 +616,18 @@ public class AdminController(
         {
             UserId = studentUser.Id,
             StudentNumber = studentNumber,
-            ClassId = model.ClassId,
+            SemesterId = model.SemesterId,
             FacultyName = string.IsNullOrWhiteSpace(model.FacultyName) ? "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" : model.FacultyName.Trim(),
             DepartmentName = string.IsNullOrWhiteSpace(model.DepartmentName) ? "IT" : model.DepartmentName.Trim(),
             IntakeYear = string.IsNullOrWhiteSpace(model.IntakeYear) ? "2024" : model.IntakeYear.Trim(),
-            AcademicLevel = string.IsNullOrWhiteSpace(model.AcademicLevel) ? "Year Three" : model.AcademicLevel.Trim()
+            AcademicLevel = string.IsNullOrWhiteSpace(model.AcademicLevel) ? "Undergraduate" : model.AcademicLevel.Trim()
         };
 
         dbContext.Students.Add(student);
         await dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
 
-        await auditLogService.LogAsync("AddStudent", User.Identity?.Name ?? "Admin", $"Registered student: {student.StudentNumber} - {studentUser.FullName} (Class ID: {model.ClassId})");
+        await auditLogService.LogAsync("AddStudent", User.Identity?.Name ?? "Admin", $"Registered student: {student.StudentNumber} - {studentUser.FullName} (Semester ID: {model.SemesterId})");
         return SetMessageAndReturn($"Student '{model.FullName.Trim()}' (ID: {studentNumber}) successfully registered!", "success");
     }
 
@@ -694,7 +678,7 @@ public class AdminController(
     {
         if (!ModelState.IsValid || model.StudentId <= 0 || string.IsNullOrWhiteSpace(model.NewPassword))
         {
-            return SetMessageAndReturn("Password must be at least 6 characters.", "danger");
+            return SetMessageAndReturn("Password must be at least 8 characters and include upper case, lower case, a number and a symbol.", "danger");
         }
 
         var student = await dbContext.Students.FirstOrDefaultAsync(s => s.Id == model.StudentId);
@@ -719,6 +703,166 @@ public class AdminController(
 
         await auditLogService.LogAsync("ResetPassword", User.Identity?.Name ?? "Admin", $"Reset password for student: {student.StudentNumber} ({user.UserName})");
         return SetMessageAndReturn($"Password updated successfully for {user.UserName}.", "success");
+    }
+
+    // ==============================================================
+    // EDIT STUDENT PROFILE (fix registration mistakes)
+    // ==============================================================
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditStudent(EditStudentViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return SetMessageAndReturn("Please provide valid student details.", "danger");
+        }
+
+        var student = await dbContext.Students
+            .Include(s => s.User)
+            .FirstOrDefaultAsync(s => s.Id == model.StudentId);
+
+        if (student is null)
+        {
+            return SetMessageAndReturn("Student record not found.", "danger");
+        }
+
+        if (!await dbContext.AcademicTerms.AnyAsync(t => t.Id == model.SemesterId))
+        {
+            return SetMessageAndReturn("Please select a valid semester.", "warning");
+        }
+
+        var userName = model.UserName.Trim();
+        var studentNumber = model.StudentNumber.Trim();
+
+        var existingUser = await userManager.FindByNameAsync(userName);
+        if (existingUser is not null && existingUser.Id != student.UserId)
+        {
+            return SetMessageAndReturn($"Username '{userName}' is already taken. Please choose another username.", "warning");
+        }
+
+        if (await dbContext.Students.AnyAsync(s => s.StudentNumber == studentNumber && s.Id != student.Id))
+        {
+            return SetMessageAndReturn($"Student ID '{studentNumber}' is already used by another student.", "warning");
+        }
+
+        var user = await userManager.FindByIdAsync(student.UserId);
+        if (user is null)
+        {
+            return SetMessageAndReturn("Linked user account not found.", "danger");
+        }
+
+        if (!string.Equals(user.UserName, userName, StringComparison.OrdinalIgnoreCase))
+        {
+            var setUserName = await userManager.SetUserNameAsync(user, userName);
+            if (!setUserName.Succeeded)
+            {
+                var err = string.Join(", ", setUserName.Errors.Select(e => e.Description));
+                return SetMessageAndReturn($"Could not update username: {err}", "danger");
+            }
+        }
+
+        user.FullName = model.FullName.Trim();
+        var userUpdate = await userManager.UpdateAsync(user);
+        if (!userUpdate.Succeeded)
+        {
+            var err = string.Join(", ", userUpdate.Errors.Select(e => e.Description));
+            return SetMessageAndReturn($"Could not update student account: {err}", "danger");
+        }
+
+        student.StudentNumber = studentNumber;
+        student.SemesterId = model.SemesterId;
+        student.FacultyName = string.IsNullOrWhiteSpace(model.FacultyName) ? "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" : model.FacultyName.Trim();
+        student.DepartmentName = string.IsNullOrWhiteSpace(model.DepartmentName) ? "IT" : model.DepartmentName.Trim();
+        student.IntakeYear = string.IsNullOrWhiteSpace(model.IntakeYear) ? "2024" : model.IntakeYear.Trim();
+        student.AcademicLevel = string.IsNullOrWhiteSpace(model.AcademicLevel) ? "Undergraduate" : model.AcademicLevel.Trim();
+
+        await dbContext.SaveChangesAsync();
+
+        await auditLogService.LogAsync(
+            "EditStudent",
+            User.Identity?.Name ?? "Admin",
+            $"Updated student profile: {student.StudentNumber} - {user.FullName} (Semester ID: {student.SemesterId})");
+
+        return SetMessageAndReturn($"Student '{user.FullName}' updated successfully.", "success");
+    }
+
+    // ==============================================================
+    // DATA COMPLETENESS / MISSING MARKS REPORT
+    // ==============================================================
+    [HttpGet]
+    public async Task<IActionResult> MissingMarks(int? termId = null)
+    {
+        var terms = await dbContext.AcademicTerms
+            .AsNoTracking()
+            .OrderBy(item => item.StartsOn)
+            .ToListAsync();
+
+        var selectedTerm = termId is null
+            ? terms.FirstOrDefault()
+            : terms.FirstOrDefault(t => t.Id == termId);
+
+        var viewModel = new MissingMarksViewModel
+        {
+            SelectedTermId = selectedTerm?.Id,
+            SelectedTermName = selectedTerm?.Name ?? "No semester selected",
+            Terms = terms
+                .Select(item => new SelectListItem(item.Name, item.Id.ToString(), item.Id == selectedTerm?.Id))
+                .ToList()
+        };
+
+        if (selectedTerm is null)
+        {
+            return View(viewModel);
+        }
+
+        // All curriculum units are considered for the selected semester.
+        var subjects = await dbContext.Subjects
+            .AsNoTracking()
+            .OrderBy(s => s.Code)
+            .ToListAsync();
+
+        // Only students enrolled in this semester are expected to have marks here.
+        var students = await dbContext.Students
+            .AsNoTracking()
+            .Include(s => s.User)
+            .Include(s => s.Semester)
+            .Where(s => s.SemesterId == selectedTerm.Id)
+            .OrderBy(s => s.StudentNumber)
+            .ToListAsync();
+
+        var recorded = await dbContext.Marks
+            .AsNoTracking()
+            .Where(m => m.Assessment.AcademicTermId == selectedTerm.Id)
+            .Select(m => new { m.StudentId, m.Assessment.SubjectId })
+            .ToListAsync();
+
+        var completedByStudent = recorded
+            .GroupBy(m => m.StudentId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.SubjectId).ToHashSet());
+
+        viewModel.TotalSubjects = subjects.Count;
+        viewModel.Rows = students.Select(student =>
+        {
+            var completed = completedByStudent.TryGetValue(student.Id, out var set)
+                ? set
+                : new HashSet<int>();
+
+            return new MissingMarksRow
+            {
+                StudentId = student.Id,
+                StudentNumber = student.StudentNumber,
+                StudentName = student.User.FullName,
+                SemesterName = student.Semester.Name,
+                CompletedUnits = subjects.Count(s => completed.Contains(s.Id)),
+                TotalUnits = subjects.Count,
+                MissingUnits = subjects
+                    .Where(s => !completed.Contains(s.Id))
+                    .Select(s => $"{s.Code} — {s.Name}")
+                    .ToList()
+            };
+        }).ToList();
+
+        return View(viewModel);
     }
 
     [HttpPost]
@@ -755,6 +899,14 @@ public class AdminController(
         mark.IsPublished = model.IsPublished;
         mark.EnteredByUserId = adminUserId;
         mark.EnteredAtUtc = DateTime.UtcNow;
+
+        // Keep the assessment visibility in sync so a published mark is actually visible.
+        if (model.IsPublished)
+        {
+            mark.Assessment.IsPublished = true;
+            mark.Assessment.Status = "Published";
+        }
+
         await dbContext.SaveChangesAsync();
 
         await auditLogService.LogAsync(

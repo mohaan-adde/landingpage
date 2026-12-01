@@ -7,7 +7,6 @@ namespace portal.Data;
 public class PortalDbContext(DbContextOptions<PortalDbContext> options)
     : IdentityDbContext<ApplicationUser>(options)
 {
-    public DbSet<SchoolClass> Classes => Set<SchoolClass>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<Subject> Subjects => Set<Subject>();
     public DbSet<AcademicTerm> AcademicTerms => Set<AcademicTerm>();
@@ -31,14 +30,11 @@ public class PortalDbContext(DbContextOptions<PortalDbContext> options)
             .HasForeignKey<Student>(student => student.UserId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.Entity<Student>()
-            .HasOne(student => student.Class)
-            .WithMany(schoolClass => schoolClass.Students)
-            .HasForeignKey(student => student.ClassId)
+            .HasOne(student => student.Semester)
+            .WithMany(term => term.Students)
+            .HasForeignKey(student => student.SemesterId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.Entity<SchoolClass>()
-            .HasIndex(schoolClass => schoolClass.Name)
-            .IsUnique();
         builder.Entity<Subject>()
             .HasIndex(subject => subject.Code)
             .IsUnique();
@@ -50,11 +46,6 @@ public class PortalDbContext(DbContextOptions<PortalDbContext> options)
             .Property(assessment => assessment.MaxScore)
             .HasPrecision(7, 2);
         builder.Entity<Assessment>()
-            .HasOne(assessment => assessment.SchoolClass)
-            .WithMany(schoolClass => schoolClass.Assessments)
-            .HasForeignKey(assessment => assessment.SchoolClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<Assessment>()
             .HasOne(assessment => assessment.Subject)
             .WithMany(subject => subject.Assessments)
             .HasForeignKey(assessment => assessment.SubjectId)
@@ -64,6 +55,9 @@ public class PortalDbContext(DbContextOptions<PortalDbContext> options)
             .WithMany(term => term.Assessments)
             .HasForeignKey(assessment => assessment.AcademicTermId)
             .OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<Assessment>()
+            .HasIndex(assessment => new { assessment.SubjectId, assessment.AcademicTermId })
+            .IsUnique();
 
         builder.Entity<Mark>()
             .Property(mark => mark.Score)

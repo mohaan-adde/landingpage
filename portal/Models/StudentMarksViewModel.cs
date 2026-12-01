@@ -6,11 +6,11 @@ public class StudentMarksViewModel
 {
     public string StudentName { get; set; } = string.Empty;
     public string StudentNumber { get; set; } = string.Empty;
-    public string ClassName { get; set; } = string.Empty;
+    public string SemesterName { get; set; } = string.Empty;
     public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
     public string DepartmentName { get; set; } = "IT";
     public string IntakeYear { get; set; } = "2024";
-    public string AcademicLevel { get; set; } = "Year Three";
+    public string AcademicLevel { get; set; } = "Undergraduate";
 
     public int? SelectedTermId { get; set; }
     public string SelectedTermName { get; set; } = string.Empty;
@@ -78,11 +78,11 @@ public class StudentDashboardViewModel
 {
     public string StudentName { get; set; } = string.Empty;
     public string StudentNumber { get; set; } = string.Empty;
-    public string ClassName { get; set; } = string.Empty;
+    public string SemesterName { get; set; } = string.Empty;
     public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
     public string DepartmentName { get; set; } = "IT";
     public string IntakeYear { get; set; } = "2024";
-    public string AcademicLevel { get; set; } = "Year Three";
+    public string AcademicLevel { get; set; } = "Undergraduate";
     public string CurrentSemester { get; set; } = string.Empty;
 
     public int CompletedCourses { get; set; }
@@ -105,11 +105,11 @@ public class AcademicHistoryViewModel
 {
     public string StudentName { get; set; } = string.Empty;
     public string StudentNumber { get; set; } = string.Empty;
-    public string ClassName { get; set; } = string.Empty;
+    public string SemesterName { get; set; } = string.Empty;
     public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
     public string DepartmentName { get; set; } = "IT";
     public string IntakeYear { get; set; } = "2024";
-    public string AcademicLevel { get; set; } = "Year Three";
+    public string AcademicLevel { get; set; } = "Undergraduate";
     public decimal OverallCgpa { get; set; }
     public decimal OverallAverage { get; set; }
     public int TotalCompletedCredits { get; set; }

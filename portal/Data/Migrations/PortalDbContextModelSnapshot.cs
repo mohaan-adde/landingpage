@@ -276,9 +276,6 @@ namespace portal.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<int>("SchoolClassId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -291,9 +288,8 @@ namespace portal.Data.Migrations
 
                     b.HasIndex("AcademicTermId");
 
-                    b.HasIndex("SchoolClassId");
-
-                    b.HasIndex("SubjectId");
+                    b.HasIndex("SubjectId", "AcademicTermId")
+                        .IsUnique();
 
                     b.ToTable("Assessments");
                 });
@@ -373,27 +369,6 @@ namespace portal.Data.Migrations
                     b.ToTable("Marks");
                 });
 
-            modelBuilder.Entity("portal.Models.SchoolClass", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Classes");
-                });
-
             modelBuilder.Entity("portal.Models.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -406,9 +381,6 @@ namespace portal.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
-
-                    b.Property<int>("ClassId")
-                        .HasColumnType("integer");
 
                     b.Property<string>("DepartmentName")
                         .IsRequired()
@@ -425,6 +397,9 @@ namespace portal.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("SemesterId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StudentNumber")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -436,7 +411,7 @@ namespace portal.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassId");
+                    b.HasIndex("SemesterId");
 
                     b.HasIndex("StudentNumber")
                         .IsUnique();
@@ -535,12 +510,6 @@ namespace portal.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("portal.Models.SchoolClass", "SchoolClass")
-                        .WithMany("Assessments")
-                        .HasForeignKey("SchoolClassId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("portal.Models.Subject", "Subject")
                         .WithMany("Assessments")
                         .HasForeignKey("SubjectId")
@@ -548,8 +517,6 @@ namespace portal.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("AcademicTerm");
-
-                    b.Navigation("SchoolClass");
 
                     b.Navigation("Subject");
                 });
@@ -583,9 +550,9 @@ namespace portal.Data.Migrations
 
             modelBuilder.Entity("portal.Models.Student", b =>
                 {
-                    b.HasOne("portal.Models.SchoolClass", "Class")
+                    b.HasOne("portal.Models.AcademicTerm", "Semester")
                         .WithMany("Students")
-                        .HasForeignKey("ClassId")
+                        .HasForeignKey("SemesterId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -595,7 +562,7 @@ namespace portal.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Class");
+                    b.Navigation("Semester");
 
                     b.Navigation("User");
                 });
@@ -603,18 +570,13 @@ namespace portal.Data.Migrations
             modelBuilder.Entity("portal.Models.AcademicTerm", b =>
                 {
                     b.Navigation("Assessments");
+
+                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("portal.Models.Assessment", b =>
                 {
                     b.Navigation("Marks");
-                });
-
-            modelBuilder.Entity("portal.Models.SchoolClass", b =>
-                {
-                    b.Navigation("Assessments");
-
-                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("portal.Models.Student", b =>

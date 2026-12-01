@@ -2,6 +2,7 @@ services:
   - type: web
     name: student-portal
     runtime: docker
+    plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /

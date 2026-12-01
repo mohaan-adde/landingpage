@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using portal.Services;
 
 namespace portal.Models;
 
@@ -9,7 +11,6 @@ public class AdminDashboardViewModel
     public string? MessageType { get; set; } = "info"; // "success", "danger", "warning", "info"
 
     public int TotalStudents => StudentRows.Count;
-    public int TotalClasses => Classes.Count;
     public int TotalSubjects => Subjects.Count;
     public int TotalAssessments => AssessmentRows.Count;
     public int TotalMarks => MarkRows.Count;
@@ -17,7 +18,6 @@ public class AdminDashboardViewModel
     public int PublishedMarks => MarkRows.Count(m => m.IsPublished);
     public int PendingMarks => MarkRows.Count(m => !m.IsPublished);
 
-    public IReadOnlyList<SelectListItem> Classes { get; set; } = [];
     public IReadOnlyList<SelectListItem> Subjects { get; set; } = [];
     public IReadOnlyList<SubjectItemViewModel> SubjectList { get; set; } = [];
     public IReadOnlyList<SelectListItem> Terms { get; set; } = [];
@@ -27,6 +27,10 @@ public class AdminDashboardViewModel
     public IReadOnlyList<AdminAssessmentRow> AssessmentRows { get; set; } = [];
     public IReadOnlyList<AdminMarkRow> MarkRows { get; set; } = [];
     public IReadOnlyList<AuditLog> RecentAuditLogs { get; set; } = [];
+
+    // Used to auto-open the marks modal from the completeness report.
+    public int? FocusStudentId { get; set; }
+    public int? FocusTermId { get; set; }
 }
 
 public class SubjectItemViewModel
@@ -44,7 +48,8 @@ public class AdminStudentRow
     public string StudentNumber { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
-    public string ClassName { get; set; } = string.Empty;
+    public int SemesterId { get; set; }
+    public string SemesterName { get; set; } = string.Empty;
     public string FacultyName { get; set; } = string.Empty;
     public string DepartmentName { get; set; } = string.Empty;
     public string IntakeYear { get; set; } = string.Empty;
@@ -56,7 +61,6 @@ public class AdminAssessmentRow
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    public string ClassName { get; set; } = string.Empty;
     public string SubjectName { get; set; } = string.Empty;
     public string TermName { get; set; } = string.Empty;
     public decimal MaxScore { get; set; }
@@ -101,12 +105,6 @@ public class SubjectMarkInput
     public decimal? Score { get; set; }
 }
 
-public class AddClassViewModel
-{
-    [Required, StringLength(80)]
-    public string Name { get; set; } = string.Empty;
-}
-
 public class AddSubjectViewModel
 {
     [Required, StringLength(20)]
@@ -133,7 +131,6 @@ public class AddAssessmentViewModel
     [Required, StringLength(100)]
     public string Name { get; set; } = string.Empty;
 
-    public int SchoolClassId { get; set; }
     public int SubjectId { get; set; }
     public int AcademicTermId { get; set; }
     [Range(0.01, 99999.99)]
@@ -154,10 +151,11 @@ public class AddStudentViewModel
     [Required, StringLength(40)]
     public string StudentNumber { get; set; } = string.Empty;
 
-    [Required, MinLength(6), DataType(DataType.Password)]
+    [Required, MinLength(8), DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 
-    public int ClassId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Please select the semester the student is enrolled in.")]
+    public int SemesterId { get; set; }
 
     [StringLength(150)]
     public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
@@ -169,13 +167,42 @@ public class AddStudentViewModel
     public string IntakeYear { get; set; } = "2024";
 
     [StringLength(50)]
-    public string AcademicLevel { get; set; } = "Year Three";
+    public string AcademicLevel { get; set; } = "Undergraduate";
+}
+
+public class EditStudentViewModel
+{
+    public int StudentId { get; set; }
+
+    [Required, StringLength(256)]
+    public string UserName { get; set; } = string.Empty;
+
+    [Required, StringLength(150)]
+    public string FullName { get; set; } = string.Empty;
+
+    [Required, StringLength(40)]
+    public string StudentNumber { get; set; } = string.Empty;
+
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a semester.")]
+    public int SemesterId { get; set; }
+
+    [StringLength(150)]
+    public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
+
+    [StringLength(100)]
+    public string DepartmentName { get; set; } = "IT";
+
+    [StringLength(20)]
+    public string IntakeYear { get; set; } = "2024";
+
+    [StringLength(50)]
+    public string AcademicLevel { get; set; } = "Undergraduate";
 }
 
 public class ResetStudentPasswordViewModel
 {
     public int StudentId { get; set; }
-    [Required, MinLength(6)]
+    [Required, MinLength(8)]
     public string NewPassword { get; set; } = string.Empty;
 }
 
@@ -194,4 +221,25 @@ public class UpdateMarkViewModel
     [Range(0, 99999.99)]
     public decimal Score { get; set; }
     public bool IsPublished { get; set; } = true;
+}
+
+public class MissingMarksViewModel
+{
+    public int? SelectedTermId { get; set; }
+    public string SelectedTermName { get; set; } = string.Empty;
+    public IReadOnlyList<SelectListItem> Terms { get; set; } = [];
+    public int TotalSubjects { get; set; }
+    public IReadOnlyList<MissingMarksRow> Rows { get; set; } = [];
+}
+
+public class MissingMarksRow
+{
+    public int StudentId { get; set; }
+    public string StudentNumber { get; set; } = string.Empty;
+    public string StudentName { get; set; } = string.Empty;
+    public string SemesterName { get; set; } = string.Empty;
+    public int CompletedUnits { get; set; }
+    public int TotalUnits { get; set; }
+    public bool IsComplete => TotalUnits > 0 && CompletedUnits >= TotalUnits;
+    public IReadOnlyList<string> MissingUnits { get; set; } = [];
 }

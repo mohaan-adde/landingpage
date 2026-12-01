@@ -2,17 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace portal.Models;
 
-public class SchoolClass
-{
-    public int Id { get; set; }
-
-    [Required, MaxLength(80)]
-    public string Name { get; set; } = string.Empty;
-
-    public ICollection<Student> Students { get; set; } = new List<Student>();
-    public ICollection<Assessment> Assessments { get; set; } = new List<Assessment>();
-}
-
 public class Student
 {
     public int Id { get; set; }
@@ -24,8 +13,9 @@ public class Student
     [Required, MaxLength(40)]
     public string StudentNumber { get; set; } = string.Empty;
 
-    public int ClassId { get; set; }
-    public SchoolClass Class { get; set; } = null!;
+    // Students are enrolled per university semester (no classes).
+    public int SemesterId { get; set; }
+    public AcademicTerm Semester { get; set; } = null!;
 
     [MaxLength(150)]
     public string FacultyName { get; set; } = "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY";
@@ -68,6 +58,7 @@ public class AcademicTerm
     public DateOnly EndsOn { get; set; }
 
     public ICollection<Assessment> Assessments { get; set; } = new List<Assessment>();
+    public ICollection<Student> Students { get; set; } = new List<Student>();
 }
 
 public class Assessment
@@ -76,9 +67,6 @@ public class Assessment
 
     [Required, MaxLength(100)]
     public string Name { get; set; } = string.Empty;
-
-    public int SchoolClassId { get; set; }
-    public SchoolClass SchoolClass { get; set; } = null!;
 
     public int SubjectId { get; set; }
     public Subject Subject { get; set; } = null!;

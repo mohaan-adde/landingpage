@@ -1,0 +1,145 @@
+@model portal.Models.MissingMarksViewModel
+@{
+    ViewData["Title"] = "Missing Marks Report — GSU Admin";
+    var completeCount = Model.Rows.Count(r => r.IsComplete);
+    var incompleteCount = Model.Rows.Count - completeCount;
+}
+
+<div class="container py-3" style="max-width: 1150px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1 text-navy">Missing Marks Report</h1>
+            <p class="text-muted mb-0">Verify which students and units still have no saved marks for a semester.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-primary fw-semibold">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <form method="get" asp-action="MissingMarks" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="missingTerm">Semester</label>
+                    <select id="missingTerm" name="termId" asp-items="Model.Terms" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Select Semester --</option>
+                    </select>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <button type="submit" class="btn btn-gsu-primary px-4 fw-semibold">Refresh Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.SelectedTermId is null)
+    {
+        <div class="alert alert-info">Select a semester to see the missing marks report.</div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid #1e3a8a !important;">
+                    <div class="text-muted small text-uppercase fw-semibold">Semester</div>
+                    <div class="h5 fw-bold mb-0 text-navy">@Model.SelectedTermName</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid #06b6d4 !important;">
+                    <div class="text-muted small text-uppercase fw-semibold">Students</div>
+                    <div class="h3 fw-bold mb-0">@Model.Rows.Count</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid #16a34a !important;">
+                    <div class="text-muted small text-uppercase fw-semibold">Complete</div>
+                    <div class="h3 fw-bold text-success mb-0">@completeCount</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid #dc2626 !important;">
+                    <div class="text-muted small text-uppercase fw-semibold">Missing Marks</div>
+                    <div class="h3 fw-bold text-danger mb-0">@incompleteCount</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Students &amp; Units</h5>
+                <span class="small text-muted">@Model.TotalSubjects unit(s) considered for this semester</span>
+            </div>
+
+            @if (Model.Rows.Count == 0)
+            {
+                <div class="p-5 text-center text-muted">
+                    <div class="fs-1 mb-2">📋</div>
+                    <h5>No students registered yet</h5>
+                    <p class="small mb-0">Register students on the dashboard first.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Enrolled Semester</th>
+                                <th style="width: 150px;">Progress</th>
+                                <th>Missing Units</th>
+                                <th class="text-end" style="width: 130px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr class="@(row.IsComplete ? "" : "table-warning")">
+                                    <td>
+                                        <div class="fw-bold text-dark">@row.StudentName</div>
+                                        <div class="text-muted small">@row.StudentNumber</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">@row.SemesterName</span></td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height: 8px; min-width: 70px;">
+                                                <div class="progress-bar @(row.IsComplete ? "bg-success" : "bg-warning")"
+                                                     role="progressbar"
+                                                     style="width: @(row.TotalUnits == 0 ? 0 : (row.CompletedUnits * 100 / row.TotalUnits))%"></div>
+                                            </div>
+                                            <span class="small fw-semibold">@row.CompletedUnits / @row.TotalUnits</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (row.IsComplete)
+                                        {
+                                            <span class="badge bg-success-subtle text-success fw-semibold">All units saved</span>
+                                        }
+                                        else
+                                        {
+                                            <ul class="mb-0 ps-3 small text-danger">
+                                                @foreach (var unit in row.MissingUnits)
+                                                {
+                                                    <li>@unit</li>
+                                                }
+                                            </ul>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Index"
+                                           asp-route-studentId="@row.StudentId"
+                                           asp-route-termId="@Model.SelectedTermId"
+                                           class="btn btn-sm btn-gsu-primary">
+                                            @(row.IsComplete ? "Review Marks" : "Enter Missing")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -6,15 +6,15 @@
 <div class="container py-3" style="max-width: 1040px;">
 
     <!-- Welcome Banner with GSU Navy Branding -->
-    <div class="card p-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%); color: white; border-radius: .75rem;">
+    <div class="gsu-hero-card mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-3">
-                <img src="~/images/gsu-logo.png" alt="GSU Logo" class="gsu-logo-img" style="width: 58px; height: 58px;" />
+                <img src="~/images/gsu-logo.png" alt="GSU Logo" class="gsu-logo-img" style="width: 56px; height: 56px;" />
                 <div>
-                    <span class="badge bg-gold-subtle text-gold-dark fw-bold text-uppercase px-2 py-1 mb-1" style="font-size: .7rem;">
+                    <div class="text-white-50 text-uppercase fw-semibold" style="font-size: .72rem; letter-spacing: .06em;">
                         Official Student Portal
-                    </span>
-                    <h1 class="h4 fw-bold mb-0">Welcome, @Model.StudentName</h1>
+                    </div>
+                    <h1 class="h4 fw-bold mb-0 text-white">Welcome, @Model.StudentName</h1>
                     <div class="text-white-50 small mt-1">
                         <span><strong>Reg. No:</strong> @Model.StudentNumber</span>
                         <span class="mx-2">•</span>
@@ -25,7 +25,7 @@
                 </div>
             </div>
             <div>
-                <a asp-action="Index" class="btn btn-warning fw-bold text-dark px-3 shadow-sm" style="background-color: #d97706; border: none; color: white !important;">
+                <a asp-action="Index" class="btn btn-light fw-semibold text-navy px-3 shadow-sm">
                     View Semester Results →
                 </a>
             </div>
@@ -35,30 +35,30 @@
     <!-- Academic Summary Cards -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
-            <div class="card p-3 h-100 border-0 shadow-sm text-center" style="border-top: 3px solid #1e3a8a !important;">
+            <div class="gsu-stat-card h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Completed Units</div>
                 <div class="h3 fw-bold text-navy my-1">@Model.CompletedCourses</div>
                 <div class="small text-muted">Courses Finished</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card p-3 h-100 border-0 shadow-sm text-center" style="border-top: 3px solid #d97706 !important;">
+            <div class="gsu-stat-card h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Total Credits</div>
                 <div class="h3 fw-bold text-dark my-1">@Model.TotalCreditHours</div>
                 <div class="small text-muted">Earned Credit Hours</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card p-3 h-100 border-0 shadow-sm text-center" style="border-top: 3px solid #16a34a !important;">
+            <div class="gsu-stat-card stat-success h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Overall Average</div>
                 <div class="h3 fw-bold text-success my-1">@Model.OverallAverageMarks</div>
                 <div class="small text-muted">Cumulative Grade: <strong>@Model.OverallGrade</strong></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="card p-3 h-100 border-0 shadow-sm text-center" style="border-top: 3px solid #2563eb !important;">
+            <div class="gsu-stat-card h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Cumulative CGPA</div>
-                <div class="h3 fw-bold text-primary my-1">@Model.OverallCgpa.ToString("0.00")</div>
+                <div class="h3 fw-bold text-navy my-1">@Model.OverallCgpa.ToString("0.00")</div>
                 <div class="small text-muted">4.0 Scale Standard</div>
             </div>
         </div>
@@ -89,8 +89,8 @@
                 <div class="fw-bold text-dark">@Model.DepartmentName</div>
             </div>
             <div class="col-sm-6 col-lg-4">
-                <div class="small text-muted">Current Level / Class</div>
-                <div class="fw-bold text-dark">@Model.ClassName (@Model.AcademicLevel)</div>
+                <div class="small text-muted">Current Semester</div>
+                <div class="fw-bold text-dark">@Model.SemesterName</div>
             </div>
         </div>
     </div>
@@ -99,32 +99,25 @@
     <div class="mb-4">
         <h4 class="h6 fw-bold text-uppercase text-secondary mb-3" style="letter-spacing: .05em;">Quick Academic Actions</h4>
         <div class="row g-3">
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-sm-6 col-lg-4">
                 <a asp-action="Index" class="action-card h-100 shadow-sm">
                     <div class="fs-4 mb-2">📊</div>
                     <div class="fw-bold">View Results</div>
                     <div class="small text-muted mt-1">Check grades by semester</div>
                 </a>
             </div>
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-sm-6 col-lg-4">
                 <a asp-action="History" class="action-card h-100 shadow-sm">
                     <div class="fs-4 mb-2">📜</div>
                     <div class="fw-bold">Academic History</div>
                     <div class="small text-muted mt-1">Review all completed terms</div>
                 </a>
             </div>
-            <div class="col-sm-6 col-lg-3">
-                <a asp-action="DownloadPdf" class="action-card h-100 shadow-sm">
-                    <div class="fs-4 mb-2">📥</div>
-                    <div class="fw-bold">Download Result PDF</div>
-                    <div class="small text-muted mt-1">Official printable examination report</div>
-                </a>
-            </div>
-            <div class="col-sm-6 col-lg-3">
+            <div class="col-sm-12 col-lg-4">
                 <a asp-controller="Home" asp-action="Index" class="action-card h-100 shadow-sm">
-                    <div class="fs-4 mb-2">🗓️</div>
-                    <div class="fw-bold">Class Schedule</div>
-                    <div class="small text-muted mt-1">View semester timetable</div>
+                    <div class="fs-4 mb-2">🏛️</div>
+                    <div class="fw-bold">University Home</div>
+                    <div class="small text-muted mt-1">Return to the portal home page</div>
                 </a>
             </div>
         </div>

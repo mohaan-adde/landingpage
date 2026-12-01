@@ -3,18 +3,26 @@
     ViewData["Title"] = "Admin Management Dashboard — Global Science University";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-    <div>
-        <h1 class="h3 fw-bold mb-1 text-navy">Global Science University Administration</h1>
-        <p class="text-muted mb-0">Academic Examination & Student Records Management System</p>
-    </div>
-    <div class="d-flex gap-2">
-        <button type="button" class="btn btn-gsu-primary" data-bs-toggle="modal" data-bs-target="#newStudentModal">
-            + Register New Student
-        </button>
-        <button type="button" class="btn btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
-            + Record Semester Marks
-        </button>
+<div class="gsu-hero-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="text-white-50 text-uppercase fw-semibold" style="font-size: .72rem; letter-spacing: .06em;">
+                Administration Control Center
+            </div>
+            <h1 class="h4 fw-bold mb-1 text-white">Global Science University Administration</h1>
+            <p class="text-white-50 small mb-0">Academic Examination &amp; Student Records Management System</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="MissingMarks" class="btn btn-outline-light fw-semibold">
+                Check Missing Data
+            </a>
+            <button type="button" class="btn btn-light text-navy fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#newStudentModal">
+                + Register New Student
+            </button>
+            <button type="button" class="btn btn-light text-navy fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
+                + Record Semester Marks
+            </button>
+        </div>
     </div>
 </div>
 
@@ -36,42 +44,42 @@
 <!-- Stat Cards -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #1e3a8a !important;">
+        <div class="gsu-stat-card h-100">
             <div class="text-muted small fw-semibold text-uppercase">Students</div>
             <div class="h3 fw-bold text-navy my-1">@Model.TotalStudents</div>
             <div class="small text-muted">Enrolled Accounts</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #06b6d4 !important;">
-            <div class="text-muted small fw-semibold text-uppercase">Classes</div>
-            <div class="h3 fw-bold text-dark my-1">@Model.TotalClasses</div>
-            <div class="small text-muted">Academic Groups</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #f59e0b !important;">
-            <div class="text-muted small fw-semibold text-uppercase">Subjects</div>
-            <div class="h3 fw-bold text-dark my-1">@Model.TotalSubjects</div>
-            <div class="small text-muted">Curriculum Units</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #6366f1 !important;">
+        <div class="gsu-stat-card h-100">
             <div class="text-muted small fw-semibold text-uppercase">Semesters</div>
             <div class="h3 fw-bold text-dark my-1">@Model.Terms.Count</div>
             <div class="small text-muted">Academic Terms</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #10b981 !important;">
+        <div class="gsu-stat-card h-100">
+            <div class="text-muted small fw-semibold text-uppercase">Subjects</div>
+            <div class="h3 fw-bold text-dark my-1">@Model.TotalSubjects</div>
+            <div class="small text-muted">Curriculum Units</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gsu-stat-card h-100">
+            <div class="text-muted small fw-semibold text-uppercase">Assessments</div>
+            <div class="h3 fw-bold text-dark my-1">@Model.TotalAssessments</div>
+            <div class="small text-muted">Graded Units</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="gsu-stat-card stat-success h-100">
             <div class="text-muted small fw-semibold text-uppercase">Published</div>
             <div class="h3 fw-bold text-success my-1">@Model.PublishedMarks</div>
             <div class="small text-muted">Visible to Students</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card p-3 shadow-sm border-0 h-100" style="border-left: 4px solid #ef4444 !important;">
+        <div class="gsu-stat-card stat-danger h-100">
             <div class="text-muted small fw-semibold text-uppercase">Draft / Pending</div>
             <div class="h3 fw-bold text-danger my-1">@Model.PendingMarks</div>
             <div class="small text-muted">Hidden from Students</div>
@@ -134,7 +142,7 @@
                                 <th>Full Name</th>
                                 <th>Portal Username</th>
                                 <th>Faculty & Department</th>
-                                <th>Class & Intake</th>
+                                <th>Semester & Intake</th>
                                 <th>Units Graded</th>
                                 <th class="text-end">Actions</th>
                             </tr>
@@ -151,7 +159,7 @@
                                         <div class="text-muted" style="font-size: .75rem;">@student.FacultyName</div>
                                     </td>
                                     <td>
-                                        <span class="badge bg-light text-dark border">@student.ClassName</span>
+                                        <span class="badge bg-light text-dark border">@student.SemesterName</span>
                                         <span class="badge bg-secondary-subtle text-secondary ms-1">@student.IntakeYear</span>
                                     </td>
                                     <td><span class="badge @(student.TotalMarks > 0 ? "bg-success" : "bg-secondary")">@student.TotalMarks units</span></td>
@@ -159,6 +167,10 @@
                                         <div class="d-inline-flex gap-2">
                                             <button type="button" class="btn btn-sm btn-gsu-primary" onclick="openMarksModalForStudent(@student.Id)">
                                                 Enter Marks
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    data-bs-toggle="modal" data-bs-target="#editStudentModal-@student.Id" title="Edit student details">
+                                                Edit
                                             </button>
                                             <button type="button" class="btn btn-sm btn-outline-secondary" 
                                                     data-bs-toggle="modal" data-bs-target="#resetPasswordModal-@student.Id" title="Change Password">
@@ -183,13 +195,80 @@
                                                             <input type="hidden" name="StudentId" value="@student.Id" />
                                                             <p class="text-muted small">Update login password for username <strong>@student.UserName</strong>.</p>
                                                             <div class="mb-3">
-                                                                <label class="form-label">New Password (minimum 6 characters)</label>
-                                                                <input type="password" name="NewPassword" class="form-control" minlength="6" required />
+                                                                <label class="form-label">New Password (minimum 8 characters, upper + lower + number + symbol)</label>
+                                                                <input type="password" name="NewPassword" class="form-control" minlength="8" autocomplete="new-password" required />
                                                             </div>
                                                         </div>
                                                         <div class="modal-footer">
                                                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                                                             <button type="submit" class="btn btn-primary">Update Password</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Edit Student Modal (fix registration mistakes) -->
+                                        <div class="modal fade text-start" id="editStudentModal-@student.Id" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-lg">
+                                                <div class="modal-content">
+                                                    <div class="modal-header" style="background-color: #1e3a8a; color: white;">
+                                                        <h5 class="modal-title">Edit Student: @student.Name</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <form asp-action="EditStudent" method="post">
+                                                        <input type="hidden" name="StudentId" value="@student.Id" />
+                                                        <div class="modal-body">
+                                                            <div class="row g-3">
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Full Name</label>
+                                                                    <input name="FullName" value="@student.Name" class="form-control" maxlength="150" required />
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Student ID / Registration No</label>
+                                                                    <input name="StudentNumber" value="@student.StudentNumber" class="form-control" maxlength="40" required />
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Portal Username</label>
+                                                                    <input name="UserName" value="@student.UserName" class="form-control" maxlength="256" autocomplete="off" required />
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Semester</label>
+                                                                    <select name="SemesterId" class="form-select" required>
+                                                                        @foreach (var term in Model.Terms)
+                                                                        {
+                                                                            if (term.Value == student.SemesterId.ToString())
+                                                                            {
+                                                                                <option value="@term.Value" selected>@term.Text</option>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <option value="@term.Value">@term.Text</option>
+                                                                            }
+                                                                        }
+                                                                    </select>
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Intake Year</label>
+                                                                    <input name="IntakeYear" value="@student.IntakeYear" class="form-control" maxlength="20" required />
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Academic Level</label>
+                                                                    <input name="AcademicLevel" value="@student.AcademicLevel" class="form-control" maxlength="50" required />
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Department Name</label>
+                                                                    <input name="DepartmentName" value="@student.DepartmentName" class="form-control" maxlength="100" required />
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <label class="form-label fw-semibold">Faculty Name</label>
+                                                                    <input name="FacultyName" value="@student.FacultyName" class="form-control" maxlength="150" required />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                            <button type="submit" class="btn btn-primary">Save Changes</button>
                                                         </div>
                                                     </form>
                                                 </div>
@@ -212,19 +291,19 @@
                 <div class="d-flex align-items-center gap-3 flex-wrap">
                     <h5 class="fw-bold mb-0 text-dark">Examination Marks & Publication Controls</h5>
                     <!-- Bulk Semester Publish Dropdown Form -->
-                    <form asp-action="PublishSemesterResults" method="post" class="d-flex align-items-center gap-2">
-                        <select name="termId" asp-items="Model.Terms" class="form-select form-select-sm" required style="max-width: 200px;">
+                    <form asp-action="PublishSemesterResults" method="post" class="d-flex align-items-center gap-2 flex-wrap">
+                        <select name="termId" asp-items="Model.Terms" class="form-select form-select-sm" required style="min-width: 170px; max-width: 210px;">
                             <option value="">Select Semester</option>
                         </select>
-                        <button type="submit" name="publish" value="true" class="btn btn-sm btn-success fw-semibold">
+                        <button type="submit" name="publish" value="true" class="btn btn-sm btn-success fw-semibold text-nowrap">
                             Publish All
                         </button>
-                        <button type="submit" name="publish" value="false" class="btn btn-sm btn-outline-warning fw-semibold">
+                        <button type="submit" name="publish" value="false" class="btn btn-sm btn-outline-warning fw-semibold text-nowrap">
                             Unpublish All
                         </button>
                     </form>
                 </div>
-                <button type="button" class="btn btn-gsu-primary btn-sm" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
+                <button type="button" class="btn btn-gsu-primary btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#recordSemesterMarksModal" onclick="openMarksModal()">
                     + Record Semester Marks
                 </button>
             </div>
@@ -238,8 +317,22 @@
             }
             else
             {
+                <div class="p-3 bg-light border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap gap-2 flex-grow-1" style="max-width: 620px;">
+                        <input id="marksSearchInput" type="search" class="form-control form-control-sm"
+                               placeholder="Search by Student ID or Full Name..." oninput="resetMarksPageAndFilter()" style="max-width: 280px;" />
+                        <select id="marksSemesterFilter" class="form-select form-select-sm" onchange="resetMarksPageAndFilter()" style="max-width: 220px;">
+                            <option value="">All Semesters</option>
+                            @foreach (var term in Model.Terms)
+                            {
+                                <option value="@term.Text">@term.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div id="marksPageInfo" class="small text-muted fw-semibold"></div>
+                </div>
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0 gsu-results-table">
+                    <table id="marksTable" class="table align-middle mb-0 gsu-results-table">
                         <thead>
                             <tr>
                                 <th>Student</th>
@@ -255,7 +348,7 @@
                         <tbody>
                             @foreach (var mark in Model.MarkRows)
                             {
-                                <tr>
+                                <tr data-term="@mark.TermName" data-student="@($"{mark.StudentNumber} {mark.StudentName}".ToLowerInvariant())">
                                     <td>
                                         <div class="fw-bold text-dark">@mark.StudentName</div>
                                         <div class="text-muted small">@mark.StudentNumber</div>
@@ -305,6 +398,11 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="p-3 border-top bg-light d-flex justify-content-between align-items-center">
+                    <button type="button" id="marksPrevBtn" class="btn btn-sm btn-outline-secondary" onclick="changeMarksPage(-1)">← Previous</button>
+                    <span id="marksPageNumbers" class="small text-muted fw-semibold"></span>
+                    <button type="button" id="marksNextBtn" class="btn btn-sm btn-outline-secondary" onclick="changeMarksPage(1)">Next →</button>
+                </div>
             }
         </div>
     </div>
@@ -312,33 +410,22 @@
     <!-- TAB 3: ACADEMIC SETUP -->
     <div class="tab-pane fade" id="academic-pane" role="tabpanel">
         <div class="row g-4">
-            <!-- Classes -->
+            <!-- Data Completeness Check -->
             <div class="col-md-4">
                 <div class="card h-100 border-0 shadow-sm">
                     <div class="card-header bg-white py-3 border-bottom">
-                        <h5 class="fw-bold mb-0">Classes (@Model.TotalClasses)</h5>
+                        <h5 class="fw-bold mb-0">Data Completeness Check</h5>
                     </div>
                     <div class="card-body">
-                        <form asp-action="AddClass" method="post" class="mb-4">
-                            <label class="form-label" for="class-name">New Class</label>
-                            <div class="input-group">
-                                <input id="class-name" name="Name" class="form-control" placeholder="e.g. Year Four - IT" maxlength="80" required />
-                                <button class="btn btn-gsu-primary" type="submit">Add</button>
-                            </div>
-                        </form>
-                        <h6 class="text-muted text-uppercase small fw-bold mb-2">Existing Classes</h6>
-                        <ul class="list-group list-group-flush">
-                            @foreach (var cls in Model.Classes)
-                            {
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                    <span class="fw-semibold">@cls.Text</span>
-                                    <form asp-action="DeleteClass" method="post" onsubmit="return confirm('Delete class @cls.Text?');">
-                                        <input type="hidden" name="classId" value="@cls.Value" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
-                                    </form>
-                                </li>
-                            }
-                        </ul>
+                        <p class="text-muted small">
+                            Check which students and subjects are still missing marks for a selected semester.
+                        </p>
+                        <a asp-action="MissingMarks" class="btn btn-gsu-primary w-100 mb-3">
+                            Check Missing Marks
+                        </a>
+                        <div class="alert alert-light border small mb-0">
+                            Students are enrolled directly into a <strong>semester</strong>.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -353,11 +440,11 @@
                         <form asp-action="AddSubject" method="post" class="mb-4">
                             <div class="mb-2">
                                 <label class="form-label" for="subject-code">Unit Code</label>
-                                <input id="subject-code" name="Code" class="form-control" placeholder="e.g. IT401" maxlength="20" required />
+                                <input id="subject-code" name="Code" class="form-control" maxlength="20" required />
                             </div>
                             <div class="mb-2">
                                 <label class="form-label" for="subject-name">Unit Title</label>
-                                <input id="subject-name" name="Name" class="form-control" placeholder="e.g. Cloud Computing" maxlength="100" required />
+                                <input id="subject-name" name="Name" class="form-control" maxlength="100" required />
                             </div>
                             <div class="mb-2">
                                 <label class="form-label" for="subject-credits">Credit Hours</label>
@@ -396,7 +483,7 @@
                         <form asp-action="AddTerm" method="post" class="mb-4">
                             <div class="mb-2">
                                 <label class="form-label" for="term-name">Semester Name</label>
-                                <input id="term-name" name="Name" class="form-control" placeholder="e.g. YEAR FOUR:SEM1" maxlength="80" required />
+                                <input id="term-name" name="Name" class="form-control" maxlength="80" required />
                             </div>
                             <div class="row g-2 mb-2">
                                 <div class="col-6">
@@ -488,18 +575,22 @@
 
             <form asp-action="SaveSemesterMarks" method="post" id="semesterMarksForm" style="display: flex; flex-direction: column; overflow: hidden; flex: 1 1 auto; min-height: 0; margin-bottom: 0;">
                 <div class="modal-body p-4" style="overflow-y: auto; flex: 1 1 auto; max-height: calc(90vh - 140px);">
-                    <!-- Step 1: Select Student & Semester & Publication Status -->
+                    <!-- Step 1: Select Semester & Student & Publication Status -->
                     <div class="row g-3 p-3 mb-4 rounded-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
-                        <div class="col-md-5">
-                            <label class="form-label fw-bold" for="batch-student-select">1. Select Student</label>
-                            <select id="batch-student-select" name="StudentId" asp-items="Model.Students" class="form-select shadow-sm" required onchange="onStudentOrTermChanged()">
-                                <option value="">-- Choose Student --</option>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold" for="batch-term-select">1. Select Semester</label>
+                            <select id="batch-term-select" name="AcademicTermId" asp-items="Model.Terms" class="form-select shadow-sm" required onchange="onBatchTermChanged()">
+                                <option value="">-- Choose Semester --</option>
                             </select>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-bold" for="batch-term-select">2. Select Semester</label>
-                            <select id="batch-term-select" name="AcademicTermId" asp-items="Model.Terms" class="form-select shadow-sm" required onchange="onStudentOrTermChanged()">
-                                <option value="">-- Choose Semester --</option>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold" for="batch-student-select">2. Select Enrolled Student</label>
+                            <select id="batch-student-select" name="StudentId" class="form-select shadow-sm" required onchange="onStudentOrTermChanged()">
+                                <option value="">-- Choose Student --</option>
+                                @foreach (var stu in Model.StudentRows)
+                                {
+                                    <option value="@stu.Id" data-semester-id="@stu.SemesterId">@stu.StudentNumber — @stu.Name</option>
+                                }
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -616,38 +707,49 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold" for="student-full-name">Full Name</label>
-                            <input id="student-full-name" name="FullName" class="form-control" placeholder="e.g. Mohamed Said Muse" maxlength="150" required />
+                            <input id="student-full-name" name="FullName" class="form-control" maxlength="150" required />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold" for="student-number">Student ID / Registration No</label>
-                            <input id="student-number" name="StudentNumber" class="form-control" placeholder="e.g. Mohaan111" maxlength="40" required />
+                            <input id="student-number" name="StudentNumber" class="form-control" value="GSU-CS-00" maxlength="40" required />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold" for="student-username">Portal Username</label>
-                            <input id="student-username" name="UserName" class="form-control" placeholder="e.g. mohaan111" maxlength="256" autocomplete="off" required />
+                            <input id="student-username" name="UserName" class="form-control" maxlength="256" autocomplete="off" required />
                             <div class="form-text">Student uses this to sign in.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold" for="student-password">Password</label>
-                            <input id="student-password" name="Password" type="password" class="form-control" minlength="6" autocomplete="new-password" placeholder="Min. 6 chars (e.g. student@123)" required />
+                            <input id="student-password" name="Password" type="password" class="form-control" minlength="8" autocomplete="new-password" required />
+                            <div class="form-text">Must include upper case, lower case, a number and a symbol.</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" for="student-class">Class Enrollment</label>
-                            <select id="student-class" name="ClassId" asp-items="Model.Classes" class="form-select" required>
-                                <option value="">Select Class</option>
+                            <label class="form-label fw-semibold" for="student-semester">Semester Enrollment</label>
+                            <select id="student-semester" name="SemesterId" asp-items="Model.Terms" class="form-select" required>
+                                <option value="">Select Semester</option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" for="student-intake">Intake Year</label>
-                            <input id="student-intake" name="IntakeYear" class="form-control" value="2024" maxlength="20" required />
+                            <label class="form-label fw-semibold" for="student-intake">Admission Year</label>
+                            <select id="student-intake" name="IntakeYear" class="form-select" required>
+                                <option value="2024" selected>2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2023">2023</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold" for="student-dept">Department Name</label>
-                            <input id="student-dept" name="DepartmentName" class="form-control" value="IT" maxlength="100" required />
+                            <select id="student-dept" name="DepartmentName" class="form-select" required>
+                                <option value="Computer Science" selected>Computer Science</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" for="student-faculty">Faculty Name</label>
-                            <input id="student-faculty" name="FacultyName" class="form-control" value="BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" maxlength="150" required />
+                            <label class="form-label fw-semibold" for="student-level">Academic Level</label>
+                            <select id="student-level" name="AcademicLevel" class="form-select" required>
+                                <option value="Undergraduate" selected>Undergraduate</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -664,6 +766,58 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
+        let marksCurrentPage = 1;
+        const marksPageSize = 15;
+
+        function resetMarksPageAndFilter() {
+            marksCurrentPage = 1;
+            filterMarksTable();
+        }
+
+        function changeMarksPage(delta) {
+            marksCurrentPage += delta;
+            filterMarksTable();
+        }
+
+        function filterMarksTable() {
+            const table = document.getElementById('marksTable');
+            if (!table) return;
+
+            const search = (document.getElementById('marksSearchInput')?.value || '').trim().toLowerCase();
+            const term = document.getElementById('marksSemesterFilter')?.value || '';
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+            const matched = rows.filter(row => {
+                const rowTerm = row.dataset.term || '';
+                const rowStudent = row.dataset.student || '';
+                const matchesSearch = !search || rowStudent.includes(search);
+                const matchesTerm = !term || rowTerm === term;
+                return matchesSearch && matchesTerm;
+            });
+
+            const totalPages = Math.max(1, Math.ceil(matched.length / marksPageSize));
+            if (marksCurrentPage > totalPages) marksCurrentPage = totalPages;
+            if (marksCurrentPage < 1) marksCurrentPage = 1;
+
+            const start = (marksCurrentPage - 1) * marksPageSize;
+            const end = start + marksPageSize;
+
+            rows.forEach(r => r.style.display = 'none');
+            matched.slice(start, end).forEach(r => r.style.display = '');
+
+            const info = document.getElementById('marksPageInfo');
+            const pageNumbers = document.getElementById('marksPageNumbers');
+            const prevBtn = document.getElementById('marksPrevBtn');
+            const nextBtn = document.getElementById('marksNextBtn');
+
+            if (info) info.textContent = `${matched.length} record(s)`;
+            if (pageNumbers) pageNumbers.textContent = `Page ${marksCurrentPage} of ${totalPages}`;
+            if (prevBtn) prevBtn.disabled = marksCurrentPage <= 1;
+            if (nextBtn) nextBtn.disabled = marksCurrentPage >= totalPages;
+        }
+
+        document.addEventListener('DOMContentLoaded', filterMarksTable);
+
         function filterStudentsTable() {
             let input = document.getElementById('studentSearchInput');
             let filter = input.value.toLowerCase();
@@ -760,25 +914,96 @@
             }
         }
 
-        function openMarksModal() {
-            document.querySelectorAll('.subject-score-input').forEach(input => {
-                input.value = '';
+        function filterBatchStudentsByTerm(termId) {
+            const studentSelect = document.getElementById('batch-student-select');
+            if (!studentSelect) return;
+
+            Array.from(studentSelect.options).forEach(opt => {
+                if (!opt.value) {
+                    opt.hidden = false;
+                    return;
+                }
+                const matches = !termId || opt.dataset.semesterId === String(termId);
+                opt.hidden = !matches;
             });
-            document.querySelectorAll('[id^="grade-badge-"]').forEach(badge => {
-                badge.textContent = '';
-                badge.style.display = 'none';
-            });
+
+            const selectedOpt = studentSelect.options[studentSelect.selectedIndex];
+            if (selectedOpt && selectedOpt.value && selectedOpt.hidden) {
+                studentSelect.value = '';
+            }
+        }
+
+        function onBatchTermChanged() {
+            const termId = document.getElementById('batch-term-select').value;
+            filterBatchStudentsByTerm(termId);
+            onStudentOrTermChanged();
+        }
+
+        function renderSemesterSubjects(subjects) {
+            const tbody = document.querySelector('#subjectsMarksTable tbody');
+            if (!tbody) return;
+
+            if (!subjects || subjects.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No subjects assigned to this semester yet. Assign subjects in Curriculum &amp; Semesters first.</td></tr>';
+                updateMarksSummary();
+                return;
+            }
+
+            tbody.innerHTML = subjects.map((sub, idx) => {
+                const scoreVal = (sub.score !== null && sub.score !== undefined) ? sub.score : '';
+                const grade = scoreVal !== '' ? calculateLetter(scoreVal) : '';
+                const badgeStyle = grade
+                    ? `display: inline-block; min-width: 45px; background-color: ${getGradeColor(grade)}; color: #fff;`
+                    : 'display: none; min-width: 45px;';
+                return `
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="text-align: center; color: #64748b; font-weight: 500;">${idx + 1}</td>
+                        <td>
+                            <div class="fw-semibold text-dark">${sub.name}</div>
+                            <div class="text-muted small">Code: ${sub.code}</div>
+                            <input type="hidden" name="Marks[${idx}].SubjectId" value="${sub.subjectId}" />
+                            <input type="hidden" name="Marks[${idx}].SubjectName" value="${sub.name}" />
+                            <input type="hidden" name="Marks[${idx}].SubjectCode" value="${sub.code}" />
+                        </td>
+                        <td style="text-align: center; color: #64748b;">${sub.creditHours}</td>
+                        <td style="text-align: center;">
+                            <div class="input-group input-group-sm justify-content-center" style="max-width: 130px; margin: 0 auto;">
+                                <input type="number" name="Marks[${idx}].Score" id="subject-input-${sub.subjectId}"
+                                       data-subject-id="${sub.subjectId}" min="0" max="100" step="0.5"
+                                       value="${scoreVal}" class="form-control text-center fw-bold subject-score-input"
+                                       oninput="onScoreInputChanged(this)" />
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="badge px-2 py-1 fs-6" id="grade-badge-${sub.subjectId}" style="${badgeStyle}">${grade}</span>
+                        </td>
+                    </tr>`;
+            }).join('');
+
             updateMarksSummary();
         }
 
-        function openMarksModalForStudent(studentId) {
-            let studentSelect = document.getElementById('batch-student-select');
-            if (studentSelect) {
-                studentSelect.value = studentId;
-            }
-            let termSelect = document.getElementById('batch-term-select');
+        function openMarksModal() {
+            const termSelect = document.getElementById('batch-term-select');
+            const studentSelect = document.getElementById('batch-student-select');
             if (termSelect && termSelect.options.length > 1 && !termSelect.value) {
                 termSelect.selectedIndex = 1;
+            }
+            if (studentSelect) studentSelect.value = '';
+            onBatchTermChanged();
+        }
+
+        function openMarksModalForStudent(studentId) {
+            const studentSelect = document.getElementById('batch-student-select');
+            const termSelect = document.getElementById('batch-term-select');
+            const targetOpt = studentSelect ? Array.from(studentSelect.options).find(o => o.value === String(studentId)) : null;
+
+            if (termSelect && targetOpt && targetOpt.dataset.semesterId) {
+                termSelect.value = targetOpt.dataset.semesterId;
+            }
+            filterBatchStudentsByTerm(termSelect ? termSelect.value : '');
+            if (studentSelect) {
+                studentSelect.value = studentId;
             }
             let modal = new bootstrap.Modal(document.getElementById('recordSemesterMarksModal'));
             modal.show();
@@ -786,49 +1011,40 @@
         }
 
         function onStudentOrTermChanged() {
-            let studentId = document.getElementById('batch-student-select').value;
+            let studentId = document.getElementById('batch-student-select').value || 0;
             let termId = document.getElementById('batch-term-select').value;
 
-            if (!studentId || !termId) {
+            if (!termId) {
+                renderSemesterSubjects([]);
                 return;
             }
 
             fetch('/Admin/GetStudentSemesterMarks?studentId=' + studentId + '&termId=' + termId)
-                .then(response => {
-                    if (!response.ok) return null;
-                    return response.json();
-                })
+                .then(response => response.ok ? response.json() : null)
                 .then(data => {
-                    if (!data || !data.subjects) return;
-
-                    data.subjects.forEach(sub => {
-                        let input = document.getElementById('subject-input-' + sub.subjectId);
-                        let badge = document.getElementById('grade-badge-' + sub.subjectId);
-                        if (input) {
-                            if (sub.score !== null && sub.score !== undefined) {
-                                input.value = sub.score;
-                                let grade = calculateLetter(sub.score);
-                                if (badge) {
-                                    badge.textContent = grade;
-                                    badge.style.display = 'inline-block';
-                                    badge.style.backgroundColor = getGradeColor(grade);
-                                    badge.style.color = '#fff';
-                                }
-                            } else {
-                                input.value = '';
-                                if (badge) {
-                                    badge.textContent = '';
-                                    badge.style.display = 'none';
-                                }
-                            }
-                        }
-                    });
-
-                    updateMarksSummary();
+                    if (!data) return;
+                    renderSemesterSubjects(data.subjects || []);
                 })
                 .catch(err => {
                     console.error("Could not fetch marks: ", err);
                 });
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const focusStudent = @(Model.FocusStudentId?.ToString() ?? "null");
+            const focusTerm = @(Model.FocusTermId?.ToString() ?? "null");
+
+            if (focusStudent) {
+                const studentSelect = document.getElementById('batch-student-select');
+                const termSelect = document.getElementById('batch-term-select');
+
+                if (studentSelect) studentSelect.value = focusStudent;
+                if (termSelect && focusTerm) termSelect.value = focusTerm;
+
+                const modal = new bootstrap.Modal(document.getElementById('recordSemesterMarksModal'));
+                modal.show();
+                onStudentOrTermChanged();
+            }
+        });
     </script>
 }

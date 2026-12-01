@@ -12,9 +12,7 @@ namespace portal.Controllers;
 [Authorize(Roles = "Student")]
 public class MarksController(
     PortalDbContext dbContext,
-    UserManager<ApplicationUser> userManager,
-    IPdfExportService pdfExportService,
-    IWebHostEnvironment environment) : Controller
+    UserManager<ApplicationUser> userManager) : Controller
 {
     // 1. Student Main Dashboard
     public async Task<IActionResult> Dashboard()
@@ -91,7 +89,7 @@ public class MarksController(
         }).ToList();
         var overallCgpa = StudentMarksViewModel.CalculateGpa(allViewModels);
 
-        var latestSemester = summaries.FirstOrDefault();
+        var latestSemester = summaries.LastOrDefault();
 
         var recentMarks = latestSemester?.Marks ?? [];
 
@@ -99,12 +97,12 @@ public class MarksController(
         {
             StudentName = student.User.FullName,
             StudentNumber = student.StudentNumber,
-            ClassName = student.Class?.Name ?? "N/A",
+            SemesterName = student.Semester?.Name ?? "N/A",
             FacultyName = string.IsNullOrWhiteSpace(student.FacultyName) ? "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" : student.FacultyName,
             DepartmentName = string.IsNullOrWhiteSpace(student.DepartmentName) ? "IT" : student.DepartmentName,
             IntakeYear = string.IsNullOrWhiteSpace(student.IntakeYear) ? "2024" : student.IntakeYear,
-            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Year Three" : student.AcademicLevel,
-            CurrentSemester = latestSemester?.TermName ?? (allTerms.FirstOrDefault()?.Name ?? "Semester"),
+            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Undergraduate" : student.AcademicLevel,
+            CurrentSemester = student.Semester?.Name ?? latestSemester?.TermName ?? (allTerms.FirstOrDefault()?.Name ?? "Semester"),
             CompletedCourses = completedUnits,
             TotalCreditHours = totalCredits,
             OverallAverageMarks = overallAvg,
@@ -140,10 +138,15 @@ public class MarksController(
             .Distinct()
             .ToListAsync();
 
-        int selectedId = termId ?? termsWithStudentMarks.FirstOrDefault();
-        if (selectedId == 0 && allTerms.Count > 0)
+        int selectedId = termId ?? 0;
+        if (selectedId == 0)
         {
-            selectedId = allTerms[0].Id;
+            selectedId = allTerms
+                .Where(t => termsWithStudentMarks.Contains(t.Id))
+                .OrderByDescending(t => t.StartsOn)
+                .FirstOrDefault()?.Id
+                ?? allTerms.OrderByDescending(t => t.StartsOn).FirstOrDefault()?.Id
+                ?? 0;
         }
 
         var selectedTerm = allTerms.FirstOrDefault(t => t.Id == selectedId);
@@ -195,11 +198,11 @@ public class MarksController(
         {
             StudentName = student.User.FullName,
             StudentNumber = student.StudentNumber,
-            ClassName = student.Class?.Name ?? "N/A",
+            SemesterName = student.Semester?.Name ?? "N/A",
             FacultyName = string.IsNullOrWhiteSpace(student.FacultyName) ? "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" : student.FacultyName,
             DepartmentName = string.IsNullOrWhiteSpace(student.DepartmentName) ? "IT" : student.DepartmentName,
             IntakeYear = string.IsNullOrWhiteSpace(student.IntakeYear) ? "2024" : student.IntakeYear,
-            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Year Three" : student.AcademicLevel,
+            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Undergraduate" : student.AcademicLevel,
             SelectedTermId = selectedId,
             SelectedTermName = selectedTerm?.Name ?? (allTerms.FirstOrDefault()?.Name ?? "Semester"),
             AvailableTerms = availableTermItems,
@@ -284,72 +287,16 @@ public class MarksController(
         {
             StudentName = student.User.FullName,
             StudentNumber = student.StudentNumber,
-            ClassName = student.Class?.Name ?? "N/A",
+            SemesterName = student.Semester?.Name ?? "N/A",
             FacultyName = string.IsNullOrWhiteSpace(student.FacultyName) ? "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" : student.FacultyName,
             DepartmentName = string.IsNullOrWhiteSpace(student.DepartmentName) ? "IT" : student.DepartmentName,
             IntakeYear = string.IsNullOrWhiteSpace(student.IntakeYear) ? "2024" : student.IntakeYear,
-            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Year Three" : student.AcademicLevel,
+            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Undergraduate" : student.AcademicLevel,
             OverallAverage = overallAvg,
             OverallCgpa = overallCgpa,
             TotalCompletedCredits = totalCredits,
             Semesters = summaries
         });
-    }
-
-    // 4. Download PDF Examination Results
-    public async Task<IActionResult> DownloadPdf(int? termId = null)
-    {
-        var student = await GetCurrentStudentAsync();
-        if (student is null)
-        {
-            return Forbid();
-        }
-
-        var allTerms = await dbContext.AcademicTerms.AsNoTracking().OrderByDescending(t => t.StartsOn).ToListAsync();
-        int selectedId = termId ?? (allTerms.FirstOrDefault()?.Id ?? 0);
-        var selectedTerm = allTerms.FirstOrDefault(t => t.Id == selectedId);
-
-        var marksRaw = await dbContext.Marks
-            .AsNoTracking()
-            .Where(m => m.StudentId == student.Id && m.IsPublished && m.Assessment.IsPublished && m.Assessment.AcademicTermId == selectedId)
-            .OrderBy(m => m.Assessment.Subject.Name)
-            .Select(m => new StudentMarkViewModel
-            {
-                CourseCode = m.Assessment.Subject.Code,
-                Subject = m.Assessment.Subject.Name,
-                CreditHours = m.Assessment.Subject.CreditHours > 0 ? m.Assessment.Subject.CreditHours : 3,
-                Score = m.Score,
-                MaxScore = m.Assessment.MaxScore,
-                Term = m.Assessment.AcademicTerm.Name
-            })
-            .ToListAsync();
-
-        for (int i = 0; i < marksRaw.Count; i++)
-        {
-            marksRaw[i].UnitNumber = i + 1;
-        }
-
-        var model = new StudentMarksViewModel
-        {
-            StudentName = student.User.FullName,
-            StudentNumber = student.StudentNumber,
-            ClassName = student.Class?.Name ?? "N/A",
-            FacultyName = string.IsNullOrWhiteSpace(student.FacultyName) ? "BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY" : student.FacultyName,
-            DepartmentName = string.IsNullOrWhiteSpace(student.DepartmentName) ? "IT" : student.DepartmentName,
-            IntakeYear = string.IsNullOrWhiteSpace(student.IntakeYear) ? "2024" : student.IntakeYear,
-            AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Year Three" : student.AcademicLevel,
-            SelectedTermId = selectedId,
-            SelectedTermName = selectedTerm?.Name ?? "Semester",
-            Marks = marksRaw
-        };
-
-        var logoPath = Path.Combine(environment.WebRootPath, "images", "gsu-logo.png");
-        var pdfBytes = pdfExportService.GenerateSemesterResultPdf(model, logoPath);
-
-        var sanitizedTerm = (selectedTerm?.Name ?? "Semester").Replace(":", "-").Replace(" ", "_");
-        var fileName = $"GSU_Results_{student.StudentNumber}_{sanitizedTerm}.pdf";
-
-        return File(pdfBytes, "application/pdf", fileName);
     }
 
     private async Task<Student?> GetCurrentStudentAsync()
@@ -360,7 +307,7 @@ public class MarksController(
         return await dbContext.Students
             .AsNoTracking()
             .Include(item => item.User)
-            .Include(item => item.Class)
+            .Include(item => item.Semester)
             .FirstOrDefaultAsync(item => item.UserId == userId);
     }
 }

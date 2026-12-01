@@ -1,23 +1,36 @@
 # Diyaarinta database-ka Student Portal
 
-Mashruucu wuxuu ASP.NET Core Identity ugu isticmaalaa username/password. Password-ka waxa loo kaydiyaa hash ahaan, mana jiro isdiiwaangelin furan; maamulka ayaa sameeya koontooyinka ardayda oo ku xira fasal.
+Mashruucu wuxuu ASP.NET Core Identity ugu isticmaalaa username/password. Password-ka waxa loo kaydiyaa hash ahaan, mana jiro isdiiwaangelin furan; maamulka ayaa sameeya koontooyinka ardayda oo si toos ah ugu diiwaan geliya semester.
+
+Waxaa jira **laba login oo kala duwan**:
+
+- **Student Login** (`/Account/StudentLogin`) — ardaygu wuxuu galayaa username iyo password uu maamulku siiyey.
+- **Admin Login** (`/Account/AdminLogin`) — kaliya koontada role-ka `Admin` ayaa geli karta.
 
 Marka app-ka maxalliga ah la bilaabayo, wuxuu `.env` ka raadiyaa galka uu ka bilaabmay iyo galalka waalidka. Ku buuxi qiimayaasha deegaankaaga gudaha `.env`; faylkaas Git waa laga qariyey. Environment variables horay u jiray ayaa ka mudnaan badan `.env`.
 
 ## Tables-ka
 
-Waxaa jira lix table oo portal-ka u gaar ah:
+Waxaa jira shan table oo portal-ka u gaar ah:
 
-- `Classes`
-- `Students`
+- `Students` (waxa uu ku xiran yahay `AcademicTerms` semester ahaan)
 - `Subjects`
 - `AcademicTerms`
-- `Assessments`
+- `Assessments` (hal assessment halkii subject + semester)
 - `Marks`
 
 Identity wuxuu sameeyaa toddoba table oo users iyo roles ah: `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`, iyo `AspNetRoleClaims`. EF Core wuxuu intaa ku daraa `__EFMigrationsHistory` oo uu ku diiwaangeliyo migrations-ka.
 
-Arday kasta waxa uu ku xiran yahay hal koonto. Dhibic kastaa waxay ku xiran tahay arday iyo imtixaan; ardaygu hal imtixaan hal dhibic ayuu ku leeyahay. Ardaygu waxa uu arkaa oo keliya dhibcaha koontadiisa ku xiran, bogagga maamulka-na waxa geli kara role-ka `Admin`.
+Arday kasta waxa uu ku xiran yahay hal koonto iyo hal semester. Dhibic kastaa waxay ku xiran tahay arday iyo imtixaan; ardaygu hal imtixaan hal dhibic ayuu ku leeyahay. Ardaygu waxa uu arkaa oo keliya dhibcaha **la daabacay** (published) ee koontadiisa ku xiran; dhibcaha draft-ka ah laguma tuso. Bogagga maamulka-na waxa geli kara role-ka `Admin`.
+
+## Shaqooyinka maamulka
+
+- **Register Student** — maamulku wuxuu arday u sameeyaa username/password wuxuuna u xiraa semester.
+- **Edit Student** — qalad kasta oo diiwaangelinta ku jira (magac, username, student ID, semester) waa la saxayaa.
+- **Record Semester Marks** — dhibcaha qof qof ayaa loo geliyaa, iyadoo grade-ka iyo average-ka si toos ah loo xisaabinayo.
+- **Import Excel / CSV Marks** — hal fayl ayaa lagu soo gelin karaa dhibcaha arday badan. Template CSV ayaa laga soo dejisan karaa bogga import-ka.
+- **Check Missing Marks** — wuxuu muujinayaa arday kasta iyo unugyada aan weli dhibco la hayn semester-ka la doortay.
+- **Publish / Unpublish** — maamulku wuxuu go'aansanayaa waxa ardaygu arko.
 
 ## Ku xidh Supabase oo samee tables-ka
 

@@ -46,15 +46,6 @@
     <div class="card shadow-sm mb-4 border-0 gsu-details-box">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="gsu-box-title mb-0">MY RESULT DETAILS</h3>
-            @if (Model.Marks.Count > 0)
-            {
-                <a asp-action="DownloadPdf" asp-route-termId="@Model.SelectedTermId" class="btn btn-sm btn-outline-danger fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
-                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd" />
-                    </svg>
-                    <span>Download PDF</span>
-                </a>
-            }
         </div>
 
         <!-- Semester Selector Dropdown -->
@@ -140,12 +131,6 @@
 
                 <div class="col-md-6 col-lg-7">
                     <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-                        <a asp-action="DownloadPdf" asp-route-termId="@Model.SelectedTermId" class="btn btn-gsu-primary px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm">
-                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
-                            </svg>
-                            <span>Download Official Result PDF</span>
-                        </a>
                         <a asp-action="History" class="btn btn-outline-secondary px-3 py-2 fw-semibold shadow-sm">
                             View All Semesters History
                         </a>
