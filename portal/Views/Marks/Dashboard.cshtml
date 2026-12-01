@@ -34,32 +34,25 @@
 
     <!-- Academic Summary Cards -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
+        <div class="col-12 col-md-4">
             <div class="gsu-stat-card h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Completed Units</div>
                 <div class="h3 fw-bold text-navy my-1">@Model.CompletedCourses</div>
                 <div class="small text-muted">Courses Finished</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-4">
             <div class="gsu-stat-card h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Total Credits</div>
                 <div class="h3 fw-bold text-dark my-1">@Model.TotalCreditHours</div>
                 <div class="small text-muted">Earned Credit Hours</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-4">
             <div class="gsu-stat-card stat-success h-100 text-center">
                 <div class="text-muted small fw-semibold text-uppercase">Overall Average</div>
                 <div class="h3 fw-bold text-success my-1">@Model.OverallAverageMarks</div>
                 <div class="small text-muted">Cumulative Grade: <strong>@Model.OverallGrade</strong></div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="gsu-stat-card h-100 text-center">
-                <div class="text-muted small fw-semibold text-uppercase">Cumulative CGPA</div>
-                <div class="h3 fw-bold text-navy my-1">@Model.OverallCgpa.ToString("0.00")</div>
-                <div class="small text-muted">4.0 Scale Standard</div>
             </div>
         </div>
     </div>

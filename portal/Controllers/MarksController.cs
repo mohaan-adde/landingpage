@@ -60,7 +60,6 @@ public class MarksController(
             if (termMarks.Count > 0)
             {
                 var avg = Math.Round(termMarks.Average(x => x.Score), 3);
-                var gpa = StudentMarksViewModel.CalculateGpa(termMarks);
                 summaries.Add(new SemesterHistoryItem
                 {
                     TermId = term.Id,
@@ -68,7 +67,6 @@ public class MarksController(
                     TotalCourses = termMarks.Count,
                     TotalCredits = termMarks.Sum(x => x.CreditHours),
                     AverageScore = avg,
-                    SemesterGpa = gpa,
                     SemesterGrade = StudentMarksViewModel.CalculateGrade(avg),
                     PublicationStatus = "Published",
                     Marks = termMarks
@@ -79,15 +77,6 @@ public class MarksController(
         var completedUnits = publishedMarks.Count;
         var totalCredits = publishedMarks.Sum(m => m.Assessment.Subject.CreditHours > 0 ? m.Assessment.Subject.CreditHours : 3);
         var overallAvg = completedUnits > 0 ? Math.Round(publishedMarks.Average(m => m.Score), 3) : 0;
-        var allViewModels = publishedMarks.Select(m => new StudentMarkViewModel
-        {
-            CourseCode = m.Assessment.Subject.Code,
-            Subject = m.Assessment.Subject.Name,
-            CreditHours = m.Assessment.Subject.CreditHours > 0 ? m.Assessment.Subject.CreditHours : 3,
-            Score = m.Score,
-            MaxScore = m.Assessment.MaxScore
-        }).ToList();
-        var overallCgpa = StudentMarksViewModel.CalculateGpa(allViewModels);
 
         var latestSemester = summaries.LastOrDefault();
 
@@ -106,10 +95,8 @@ public class MarksController(
             CompletedCourses = completedUnits,
             TotalCreditHours = totalCredits,
             OverallAverageMarks = overallAvg,
-            OverallCgpa = overallCgpa,
             OverallGrade = StudentMarksViewModel.CalculateGrade(overallAvg),
             LatestSemesterName = latestSemester?.TermName ?? "N/A",
-            LatestSemesterGpa = latestSemester?.SemesterGpa ?? 0,
             LatestSemesterAverage = latestSemester?.AverageScore ?? 0,
             LatestSemesterGrade = latestSemester?.SemesterGrade ?? "N/A",
             LatestPublicationStatus = "Published",
@@ -255,7 +242,6 @@ public class MarksController(
             if (termMarks.Count > 0)
             {
                 var avg = Math.Round(termMarks.Average(x => x.Score), 3);
-                var gpa = StudentMarksViewModel.CalculateGpa(termMarks);
                 summaries.Add(new SemesterHistoryItem
                 {
                     TermId = term.Id,
@@ -263,7 +249,6 @@ public class MarksController(
                     TotalCourses = termMarks.Count,
                     TotalCredits = termMarks.Sum(x => x.CreditHours),
                     AverageScore = avg,
-                    SemesterGpa = gpa,
                     SemesterGrade = StudentMarksViewModel.CalculateGrade(avg),
                     PublicationStatus = "Published",
                     Marks = termMarks
@@ -273,15 +258,6 @@ public class MarksController(
 
         var totalCredits = publishedMarks.Sum(m => m.Assessment.Subject.CreditHours > 0 ? m.Assessment.Subject.CreditHours : 3);
         var overallAvg = publishedMarks.Count > 0 ? Math.Round(publishedMarks.Average(m => m.Score), 3) : 0;
-        var allViewModels = publishedMarks.Select(m => new StudentMarkViewModel
-        {
-            CourseCode = m.Assessment.Subject.Code,
-            Subject = m.Assessment.Subject.Name,
-            CreditHours = m.Assessment.Subject.CreditHours > 0 ? m.Assessment.Subject.CreditHours : 3,
-            Score = m.Score,
-            MaxScore = m.Assessment.MaxScore
-        }).ToList();
-        var overallCgpa = StudentMarksViewModel.CalculateGpa(allViewModels);
 
         return View(new AcademicHistoryViewModel
         {
@@ -293,7 +269,6 @@ public class MarksController(
             IntakeYear = string.IsNullOrWhiteSpace(student.IntakeYear) ? "2024" : student.IntakeYear,
             AcademicLevel = string.IsNullOrWhiteSpace(student.AcademicLevel) ? "Undergraduate" : student.AcademicLevel,
             OverallAverage = overallAvg,
-            OverallCgpa = overallCgpa,
             TotalCompletedCredits = totalCredits,
             Semesters = summaries
         });

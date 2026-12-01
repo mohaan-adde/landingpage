@@ -25,19 +25,15 @@
     <div class="card p-4 mb-4 border-0 shadow-sm gsu-details-box">
         <h3 class="gsu-box-title">CUMULATIVE ACADEMIC RECORD</h3>
         <div class="row g-3">
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-4">
                 <div class="small text-muted">Student Name</div>
                 <div class="fw-bold text-dark">@Model.StudentName</div>
             </div>
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-4">
                 <div class="small text-muted">Registration Number</div>
                 <div class="fw-bold text-dark">@Model.StudentNumber</div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="small text-muted">Cumulative CGPA</div>
-                <div class="h4 fw-bold text-primary mb-0">@Model.OverallCgpa.ToString("0.00")</div>
-            </div>
-            <div class="col-sm-6 col-md-3">
+            <div class="col-sm-4">
                 <div class="small text-muted">Overall Average Marks</div>
                 <div class="h4 fw-bold text-success mb-0">@Model.OverallAverage.ToString("0.##")%</div>
             </div>
