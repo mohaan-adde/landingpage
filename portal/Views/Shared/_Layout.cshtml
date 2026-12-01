@@ -141,24 +141,41 @@
         }
         else
         {
-            <header class="gsu-top-header">
+            <header class="gsu-top-header sticky-top">
                 <div class="gsu-brand-bar py-2 border-bottom">
                     <div class="container d-flex justify-content-between align-items-center gap-2">
                         <a class="navbar-brand d-flex align-items-center gap-2 gap-sm-3 text-decoration-none" asp-controller="Home" asp-action="Index">
                             <img src="~/images/gsu-logo.png" alt="GSU Logo" class="gsu-logo-img" />
                             <div>
-                                <div class="gsu-title-main">GLOBAL SCIENCE UNIVERSITY</div>
+                                <div class="gsu-title-main d-none d-sm-block">GLOBAL SCIENCE UNIVERSITY</div>
+                                <div class="gsu-title-main d-sm-none">GSU PORTAL</div>
                                 <div class="gsu-title-sub">STUDENT ACADEMIC EXAMINATION PORTAL</div>
                             </div>
                         </a>
-                        <div class="d-flex align-items-center gap-2">
+
+                        <div class="d-none d-md-flex align-items-center gap-2">
                             <a class="btn btn-gsu-primary btn-sm px-3 shadow-sm" asp-controller="Account" asp-action="StudentLogin">
                                 Student Login
                             </a>
-                            <a class="btn btn-outline-secondary btn-sm px-2 px-sm-3" asp-controller="Account" asp-action="AdminLogin">
+                            <a class="btn btn-outline-secondary btn-sm px-3" asp-controller="Account" asp-action="AdminLogin">
                                 Admin Login
                             </a>
                         </div>
+
+                        <button class="btn btn-outline-secondary btn-sm d-md-none" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#gsuPublicMobileMenu"
+                                aria-controls="gsuPublicMobileMenu" aria-expanded="false" aria-label="Toggle menu">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="collapse d-md-none bg-white border-bottom" id="gsuPublicMobileMenu">
+                    <div class="container py-3 d-flex flex-column gap-2">
+                        <a class="btn btn-light text-start fw-semibold text-navy" asp-controller="Home" asp-action="Index">Portal Home</a>
+                        <a class="btn btn-gsu-primary text-start fw-semibold" asp-controller="Account" asp-action="StudentLogin">Student Login</a>
+                        <a class="btn btn-outline-secondary text-start fw-semibold" asp-controller="Account" asp-action="AdminLogin">Admin Login</a>
                     </div>
                 </div>
                 <div class="gsu-gold-accent-line"></div>
